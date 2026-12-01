@@ -156,9 +156,17 @@ The existing account collections response includes cost basis, P&L, coverage, kn
 | `/api/v2/account/{address}/favorites` | GET | Items favorited by an account (requires `read:favorites` scope + Bearer token) |
 | `/api/v2/account/{address}/collections` | GET | Collections owned by an account |
 | `/api/v2/account/{address}/pnl` | GET | Aggregated trading P&L (realized + unrealized) for a wallet |
+| `/api/v2/account/{address}/nft_positions` | GET | Open or closed NFT positions from verified collections (wallet identity required) |
 | `/api/v2/account/{address}/pnl/closed-positions` | GET | Closed (realized) trading positions for a wallet |
 | `/api/v2/account/{address}/pnl/token-transfers` | GET | Token transfers contributing to a wallet's position in a currency (requires `contract_address` + `chain`) |
 | `/api/v2/accounts/{address_or_username}/agent-relationships` | GET | Public agent ownership relationships for a profile (API key only) |
+
+NFT positions need an API key and a wallet identity token. You can request
+another wallet's public onchain history. Responses use `Cache-Control: no-store`.
+The API filters and sorts the 1,000 most recently opened episodes in the
+requested state. `limit` caps returned rows. Processing cost depends on a
+wallet's inventory. Keep unknown cost basis and valuation as null. Follow
+`next` only while present.
 
 ### Agent accounts
 
@@ -206,6 +214,17 @@ authoritative; `awaiting_confirmation_from` is derived from it.
 
 Either side may withdraw or revoke at any time, which deletes the
 relationship. Only confirmed relationships appear on a public profile.
+
+### Trader rankings
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/v2/traders` | GET | Rank the top 200 public accounts by P&L from OpenSea token trades |
+
+`timeframe` accepts `one_day`, `seven_days` (default), or `thirty_days`. Follow
+the returned `next` value using the `cursor` query parameter. Short or empty
+pages can still have a cursor when a profile is no longer public.
+USD P&L values are decimal strings.
 
 ### Tokens
 

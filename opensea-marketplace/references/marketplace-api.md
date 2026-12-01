@@ -189,7 +189,7 @@ Set `chainId` to the target chain (`1` Ethereum, `8453` Base, `137` Polygon, and
 }
 ```
 
-**`message`:** the request body's `parameters` without `totalOriginalConsiderationItems`, which is submitted but not signed. uint256 values can stay decimal strings; ethers and viem convert them.
+**`message`:** the request body's `parameters` without `totalOriginalConsiderationItems`, which is submitted but not signed. uint256 values can stay decimal strings; viem and ethers convert them.
 
 **Example with viem:**
 ```typescript

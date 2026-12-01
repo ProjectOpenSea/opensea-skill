@@ -1,8 +1,10 @@
 {
   "name": "opensea",
-  "version": "2.35.0",
+  "version": "2.37.0",
   "description": "OpenSea agent skills and MCP server: query NFT and token data, trade on Seaport, swap tokens, set up wallet signing, and build ERC-8257 agent tools.",
-  "author": { "name": "OpenSea" },
+  "author": {
+    "name": "OpenSea"
+  },
   "homepage": "https://github.com/ProjectOpenSea/opensea-skill",
   "repository": "https://github.com/ProjectOpenSea/opensea-skill",
   "license": "MIT",

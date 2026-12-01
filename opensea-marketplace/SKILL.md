@@ -43,14 +43,16 @@ opensea listings actions --body list.json --send --yes --expect-plan <digest>   
 `--send` does not run Solana steps, Seaport bulk orders (list one item per request), swap or bridge routes in sweeps and cross-chain buys, or collection and trait offers. For those, run without `--send` and handle the steps yourself ([marketplace-api.md](references/marketplace-api.md#running-steps-yourself)), or use `@opensea/sdk`:
 
 ```typescript
-import { OpenSeaSDK, Chain } from "@opensea/sdk"
+import { OpenSeaSDK, Chain } from "@opensea/sdk/viem"
 import { createWalletFromEnv } from "@opensea/wallet-adapters"
-import { walletAdapterToEthersSigner } from "@opensea/wallet-adapters/ethers"
-import { JsonRpcProvider } from "ethers"
+import { walletAdapterToViemClient } from "@opensea/wallet-adapters/viem"
+import { createPublicClient, http } from "viem"
+import { base } from "viem/chains"
 
-const signer = walletAdapterToEthersSigner(createWalletFromEnv(), new JsonRpcProvider(RPC_URL))
-const sdk = new OpenSeaSDK(signer, { chain: Chain.Base, apiKey: process.env.OPENSEA_API_KEY })
-const me = await signer.getAddress()
+const walletClient = await walletAdapterToViemClient(createWalletFromEnv(), base, RPC_URL)
+const publicClient = createPublicClient({ chain: base, transport: http(RPC_URL) })
+const sdk = new OpenSeaSDK({ publicClient, walletClient }, { chain: Chain.Base, apiKey: process.env.OPENSEA_API_KEY })
+const me = walletClient.account.address
 
 await sdk.fulfillOrder({ order, accountAddress: me })                                   // buy
 await sdk.createListing({ asset: { tokenAddress, tokenId }, accountAddress: me, amount: "0.5" })

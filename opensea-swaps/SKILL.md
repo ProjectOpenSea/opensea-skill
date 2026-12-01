@@ -37,10 +37,10 @@ opensea swaps execute --quote quote.json
 
 Before step 2, show the user: amount in and expected amount out, price impact, fees, slippage, both chains, and the recipient. Get an explicit yes.
 
-`execute --quote` refuses a quote older than 120 seconds (`--max-age <seconds>` to change), one built for an address other than the signing wallet, or one with a transaction off its `from_chain`. On refusal, re-quote and confirm again. It also refuses a file whose MAC does not verify under the local quote key that `swaps quote --out` signs with, so an edited or handed-over file fails, and it prints every call before signing. Add `--dry-run` to run those checks without signing. `--quote` cannot be combined with the quote flags. `execute` without `--quote` takes the EVM token, quantity, recipient and slippage flags and fetches a fresh quote, bounded only by `--slippage`. Solana transaction controls belong to `quote`.
+`execute --quote` refuses a quote older than 120 seconds (`--max-age <seconds>` to change), one built for an address other than the signing wallet, or one with a transaction off its `from_chain`. On refusal, re-quote and confirm again. It also refuses a file whose MAC does not verify under the local quote key that `swaps quote --out` signs with, so an edited or handed-over file fails, and it prints every call before signing. Add `--dry-run` to run those checks without signing. `--quote` cannot be combined with the quote flags. `execute` without `--quote` takes the EVM token, quantity, recipient and slippage flags and fetches a fresh quote, bounded only by its slippage setting (`--slippage-bps`, or the deprecated `--slippage`, which still applies if passed). Solana transaction controls belong to `quote`.
 
 - Use a decimal `--quantity` for human units (`0.02` ETH); an integer string is already in raw token units. The native EVM token address is `0x0000000000000000000000000000000000000000`. Native SOL uses `11111111111111111111111111111111`; wrapped SOL is a different asset.
-- `--slippage` accepts a value from 0 to 0.5. Check the returned route minimum before approving the trade.
+- `--slippage-bps` sets slippage tolerance in basis points, 0 to 5000 (50 = 0.5%; default 1). Don't use the deprecated `--slippage`: it takes percentage points, so `0.5` means 0.5%, not 50%. Check the returned route minimum before approving the trade.
 - `--recipient` sends the output elsewhere (default: the signing wallet).
 - `execute` picks the wallet provider from env vars (see `opensea-wallet`), or pass `--wallet-provider privy|turnkey|fireblocks|bankr|private-key`.
 - Verify a token's contract address with `opensea tokens get <chain> <address>` or `opensea search <name> --types token` before swapping. Similar names and symbols are common in scams.
@@ -50,18 +50,22 @@ Chains with `"supports_swaps": true` in `opensea chains list` can swap.
 
 ## Solana agent quotes
 
-Use `opensea swaps quote --help` for the current options. For example, request an unsigned v0 transaction for external signing.
+Use `opensea swaps quote --help` for the current options. For example, request an unsigned v0 transaction with an explicit compute budget.
 
 ```bash
 opensea swaps quote --from-chain solana --from-address 11111111111111111111111111111111 \
   --to-chain solana --to-address TOKEN_MINT --quantity 0.01 --address SOLANA_WALLET \
-  --transaction-format serialized --out quote.json
+  --transaction-format serialized --compute-unit-limit 400000 \
+  --compute-unit-price-micro-lamports 1000 --swap-provider jupiter --out quote.json
 ```
 
 Quote controls work for direct JSON output and `--out`. Saved quotes retain the controls under their integrity MAC. Before signing or submitting with an external Solana wallet, show the user the same trade terms as above and get explicit approval for the exact quote. Request a new quote and get fresh approval if it expires.
 
 - `--single-transaction-only` rejects a selected route that needs multiple transactions. It does not search for another provider. Handle `SINGLE_TRANSACTION_UNAVAILABLE` as a route rejection.
 - `--transaction-format serialized` requests an unsigned base64 v0 transaction with its blockhash and `last_valid_block_height`. Check the current block height before signing or submitting, and request a fresh quote after expiry. The CLI saved-quote age limit does not replace this check.
+- `--compute-unit-limit` accepts 1 through 1400000. `--compute-unit-price-micro-lamports` takes a decimal integer string. Use `0` to disable the priority fee.
+- `--jito-tip-lamports` takes a decimal integer string. Use `0` to request a route without a canonical tip or Jito bundle. A positive tip requires submitting the signed transaction through a Jito bundle and is incompatible with `--single-transaction-only`. Compute and tip controls require a self-funded unsigned Solana v0 swap.
+- `--swap-provider jupiter` requires the Jupiter router for a one-to-one, same-chain Solana swap. Jupiter still chooses the downstream venues and programs. If Jupiter cannot build the route, handle the API error.
 
 Read `quote.routes` in execution order. Raw input and expected output use integer strings in the identified token's smallest units. The provider reports the minimum output when available. Do not sum intermediate route outputs. Verify the instruction's onchain floor and expected wallet balance change independently.
 

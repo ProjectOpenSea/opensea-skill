@@ -71,11 +71,13 @@ Always reuse a fetched key: fetching again on every request wastes the rate limi
 | Trait offers | `opensea offers traits <slug> --type <t> --value <v>` |
 | Order by hash | `opensea orders get <chain> <protocol_address> <order_hash>` |
 | Trending or top tokens | `opensea tokens trending [--chains <c>]`, `tokens top` |
+| OpenSea token trader rankings | `opensea traders list [--timeframe <window>]` |
 | Token details, price history, holders, pools | `opensea tokens get <chain> <address>`, `price-history`, `ohlcv`, `holders`, `liquidity-pools` |
 | Token groups (one currency across chains) | `opensea token-groups list`, `get <slug>` |
 | Search | `opensea search <query> [--types collection,nft,token,account] [--chains <c>]` |
 | Resolve ENS, username or address | `opensea accounts resolve <identifier>` |
 | Wallet portfolio, P&L, positions | `opensea accounts portfolio <addr>`, `pnl <addr>`, `closed-positions <addr>` |
+| Open or closed NFT positions | `opensea accounts nft-positions <addr> [--state OPEN]` (wallet login required) |
 | A wallet's listings, offers, collections | `opensea accounts listings <addr>`, `offers <addr>`, `offers-received <addr>`, `collections <addr>` |
 | Events | `opensea events by-collection <slug> [--event-type <t>]`, `by-nft ...`, `by-account <addr>`, `list` |
 | Drops and stages | `opensea drops list [--type featured\|upcoming\|recently_minted]`, `drops get <slug>` |

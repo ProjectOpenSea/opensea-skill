@@ -31,10 +31,14 @@ The private key signs locally and is never stored. The CLI keeps the session, PA
 ## SDK: REST and in-process MCP
 
 ```typescript
-import { Wallet } from "ethers"
-import { OpenSeaAPI, OpenSeaAuth } from "@opensea/sdk"
+import { OpenSeaAPI, OpenSeaAuth } from "@opensea/sdk/viem"
+import { privateKeyToAccount } from "viem/accounts"
 
-const signer = new Wallet(process.env.OPENSEA_PRIVATE_KEY!)
+const account = privateKeyToAccount(process.env.OPENSEA_PRIVATE_KEY as `0x${string}`)
+const signer = {
+  getAddress: async () => account.address,
+  signMessage: (message: string) => account.signMessage({ message }),
+}
 const auth = new OpenSeaAuth()
 let token = await auth.authenticate(signer, { scopes: ["read:favorites"] })
 
@@ -44,7 +48,7 @@ try {
     apiKey: process.env.OPENSEA_API_KEY,
     authToken: token.accessToken,
   })
-  await api.walletAuth.getFavorites(await signer.getAddress(), { limit: 1 })
+  await api.walletAuth.getFavorites(account.address, { limit: 1 })
 } finally {
   await auth.revoke(token.accessToken)
 }

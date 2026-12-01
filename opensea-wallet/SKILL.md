@@ -82,7 +82,7 @@ Configure the wallet that signs OpenSea trades, swaps, mints and order posts. Th
 | Bankr | `BANKR_API_KEY` | HTTP signing API with per-key recipient allowlists |
 | Private key | `PRIVATE_KEY`, `RPC_URL` | Local development only. No spending limits |
 
-Auto-detect order: Privy, Fireblocks, Turnkey, Bankr, private key. Override with `--wallet-provider privy|turnkey|fireblocks|bankr|private-key`. In TypeScript, `createWalletFromEnv()` from `@opensea/wallet-adapters` returns the same adapter; `@opensea/wallet-adapters/ethers` and `/viem` turn it into a signer or wallet client.
+Auto-detect order: Privy, Fireblocks, Turnkey, Bankr, private key. Override with `--wallet-provider privy|turnkey|fireblocks|bankr|private-key`. In TypeScript, `createWalletFromEnv()` from `@opensea/wallet-adapters` returns the same adapter; `@opensea/wallet-adapters/viem` turns it into a viem wallet client (`/ethers` gives an ethers signer for projects already on ethers).
 
 Check the setup before the first trade:
 

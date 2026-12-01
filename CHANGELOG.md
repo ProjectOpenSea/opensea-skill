@@ -1,5 +1,17 @@
 # @opensea/skill
 
+## 2.37.0
+
+### Minor Changes
+
+- TypeScript samples use viem instead of ethers: authentication signs in with a viem account through `@opensea/sdk/viem`, and the marketplace skill builds the SDK from the wallet adapter's viem bridge plus a public client. They need @opensea/sdk 15 and @opensea/wallet-adapters 2.1.0. `engines.node` is now `>=22.0.0`.
+
+## 2.36.0
+
+### Minor Changes
+
+- Document `opensea swaps --slippage-bps` and steer agents away from the deprecated percentage-point `--slippage`. Requires the @opensea/cli release that adds `--slippage-bps`.
+
 ## 2.35.0
 
 ### Minor Changes
