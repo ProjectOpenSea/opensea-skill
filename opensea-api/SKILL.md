@@ -79,7 +79,7 @@ Always reuse a fetched key: fetching again on every request wastes the rate limi
 | Wallet portfolio, P&L, positions | `opensea accounts portfolio <addr>`, `pnl <addr>`, `closed-positions <addr>` |
 | Open or closed NFT positions | `opensea accounts nft-positions <addr> [--state OPEN]` (wallet login required) |
 | A wallet's listings, offers, collections | `opensea accounts listings <addr>`, `offers <addr>`, `offers-received <addr>`, `collections <addr>` |
-| Events | `opensea events by-collection <slug> [--event-type <t>]`, `by-nft ...`, `by-account <addr>`, `list` |
+| Events | `opensea events by-collection <slug> [--event-type <t>]`, `by-nft ...`, `by-account <addr> [--collection <slug>]`, `list` |
 | Drops and stages | `opensea drops list [--type featured\|upcoming\|recently_minted]`, `drops get <slug>` |
 | Build a mint transaction | `opensea drops mint <slug> --minter <addr> [--quantity <n>] [--token-id <id>]` |
 | Signals about a subject | `opensea signals list --collection <slug>` |

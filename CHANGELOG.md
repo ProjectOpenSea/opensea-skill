@@ -1,5 +1,11 @@
 # @opensea/skill
 
+## 2.38.0
+
+### Minor Changes
+
+- Document the `collection` filter on account events (`opensea events by-account --collection <slug>`) and the `marketplace` field on sale events. The CLI flag requires the @opensea/cli release that adds `--collection`.
+
 ## 2.37.0
 
 ### Minor Changes

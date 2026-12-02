@@ -279,6 +279,10 @@ Filter the events endpoints with `event_type`:
 - `trait_offer`: trait offer made
 - `collection_offer`: collection offer made
 
+`/api/v2/events/accounts/{address}` also takes `collection` (a collection slug) to return only that collection's events; an unknown slug returns 404.
+
+Sale events include `marketplace`, the venue the sale happened on (`opensea`, `blur`, `magiceden`, `gondi`, and others). It is `null` when the sale has no marketplace attribution.
+
 For order invalidation and revalidation, use the [Stream API](stream-api.md), or check an order's status with the get-order endpoint.
 
 ## Rate limits
