@@ -1,5 +1,11 @@
 # @opensea/skill
 
+## 2.39.0
+
+### Minor Changes
+
+- `opensea-swaps` documents only `--slippage-bps`; the percentage-point `--slippage` is gone from the CLI. Requires the @opensea/cli major release that removes it.
+
 ## 2.38.0
 
 ### Minor Changes
