@@ -63,6 +63,7 @@ Quote controls work for direct JSON output and `--out`. Saved quotes retain the 
 
 - `--single-transaction-only` rejects a selected route that needs multiple transactions. It does not search for another provider. Handle `SINGLE_TRANSACTION_UNAVAILABLE` as a route rejection.
 - `--transaction-format serialized` requests an unsigned base64 v0 transaction with its blockhash and `last_valid_block_height`. Check the current block height before signing or submitting, and request a fresh quote after expiry. The CLI saved-quote age limit does not replace this check.
+- `--transaction-format serialized_v1` requests an unsigned base64 v1 transaction instead. Use it only when the signer and submission endpoint support v1, for a same-chain Solana swap without compute unit or Jito tip overrides. An unsupported v1 request fails rather than falling back to v0.
 - `--compute-unit-limit` accepts 1 through 1400000. `--compute-unit-price-micro-lamports` takes a decimal integer string. Use `0` to disable the priority fee.
 - `--jito-tip-lamports` takes a decimal integer string. Use `0` to request a route without a canonical tip or Jito bundle. A positive tip requires submitting the signed transaction through a Jito bundle and is incompatible with `--single-transaction-only`. Compute and tip controls require a self-funded unsigned Solana v0 swap.
 - `--swap-provider jupiter` requires the Jupiter router for a one-to-one, same-chain Solana swap. Jupiter still chooses the downstream venues and programs. If Jupiter cannot build the route, handle the API error.

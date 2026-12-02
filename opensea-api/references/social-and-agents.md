@@ -13,7 +13,7 @@ Public posts about one subject: a currency (`--chain` and `--contract`), an NFT 
 | Post | `opensea signals create --text <text> (<subject flags>) [--author-address <addr>]` |
 | Delete your own | `opensea signals delete <signal_id>` |
 
-- Posting and deleting need `write:posts`, which is in preview: `opensea auth scopes` does not list it and browser OAuth rejects it, so log in with `opensea login --private-key --scopes write:posts`.
+- Posting and deleting need `write:posts`, for example `opensea login --private-key --scopes write:posts`.
 - A page can be empty while `next` is set. Keep paging until `next` is null.
 - IDs are opaque `sig_v1_...` strings. Pass them back unchanged.
 - `create` is not idempotent. A retry after an unknown outcome can post twice once the per-subject cooldown passes; a post inside the cooldown returns 422. Signals cannot be edited.
@@ -53,6 +53,17 @@ opensea agent confirm 0xAGENT --role OWNER
 - `--role` is your side: `--role AGENT` means you are the agent and the counterparty owns you. Your own account comes from the token.
 - Writes need `write:wallets`; `agent list` needs `read:wallets`. Missing either returns 403.
 - `declare` and `withdraw` return `changed`, `propose` and `confirm` return `created`, `revoke` returns `removed`. Each is false for a no-op, so a retry is distinguishable from a real change.
+
+## Linked wallets
+
+| Task | Command | Scope |
+|---|---|---|
+| Link the signing wallet to an account | `opensea auth link-wallet [--chain-arch EVM\|SVM\|BITCOIN] [--chain-id <id>]` | `write:wallets` |
+| Unlink a wallet | `opensea auth unlink-wallet <wallet>` | `write:wallets` |
+| Hide or show a wallet's public account linkage | `opensea accounts make-private <wallet>`, `make-public <wallet>` | `write:wallets` |
+
+- `link-wallet` signs a SIWX message with `OPENSEA_PRIVATE_KEY`, or the configured wallet provider when that is unset, and links that wallet to the account of the token in `--auth-token` or `OPENSEA_AUTH_TOKEN`.
+- `make-private` also hides the wallet's agent ownership relationships; `make-public` lets eligible ones show again.
 
 ## Saved tools [Beta]
 

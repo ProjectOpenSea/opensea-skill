@@ -59,29 +59,35 @@ Always reuse a fetched key: fetching again on every request wastes the rate limi
 | Task | Command |
 |---|---|
 | Collection details, stats, traits | `opensea collections get <slug>`, `stats <slug>`, `traits <slug>` |
+| Floor price of each trait value | `opensea collections trait-floors <slug>` |
+| Who wears a collection as a PFP, top PFP collections | `opensea collections pfp-profiles <slug>`, `top-pfp [--chains <c>] [--categories <c>]` |
 | Trending or top collections | `opensea collections trending [--timeframe <tf>] [--chains <c>]`, `top [--sort-by <field>]` |
 | Floor history, holders, offer depth | `opensea collections floor-prices <slug>`, `holders <slug>`, `offer-aggregates <slug>` |
 | NFTs in a collection | `opensea nfts list-by-collection <slug> [--traits <json>] [--limit <n>]` |
 | One NFT, its owners, sale history | `opensea nfts get <chain> <contract> <token_id>`, `owners ...`, `analytics ...` |
-| NFTs held by a wallet | `opensea nfts list-by-account <chain> <address>` |
-| Refresh NFT metadata | `opensea nfts refresh <chain> <contract> <token_id>` |
+| NFTs held by a wallet | `opensea nfts list-by-account <chain> <address> [--collection <slug>]` |
+| Refresh NFT metadata | `opensea nfts refresh <chain> <contract> <token_id> [--ignore-cache]` |
+| Check how OpenSea would ingest an NFT's metadata | `opensea nfts validate-metadata <chain> <contract> <token_id> [--ignore-cache]` |
+| Search a collection group, such as trading cards | `opensea nfts list-by-group <group> [--grader <v>] ...`, `group-facets <group> [--facet-type <t>]` |
 | Best listings in a collection | `opensea listings best <slug> [--traits <json>]` |
-| Best listing or offer for one NFT | `opensea listings best-for-nft <slug> <token_id>`, `opensea offers best-for-nft <slug> <token_id>` |
+| Best listing or offer for one NFT | `opensea listings best-for-nft <slug> <token_id>`, `opensea offers best-for-nft <slug> <token_id>`, `opensea offers by-nft <slug> <token_id>`; add `--contract-address <addr>` when the collection spans several contracts |
 | All listings or offers | `opensea listings all <slug> [--maker <addr>]`, `opensea offers all <slug>`, `offers collection <slug>` |
 | Trait offers | `opensea offers traits <slug> --type <t> --value <v>` |
 | Order by hash | `opensea orders get <chain> <protocol_address> <order_hash>` |
 | Trending or top tokens | `opensea tokens trending [--chains <c>]`, `tokens top` |
 | OpenSea token trader rankings | `opensea traders list [--timeframe <window>]` |
 | Token details, price history, holders, pools | `opensea tokens get <chain> <address>`, `price-history`, `ohlcv`, `holders`, `liquidity-pools` |
+| Token trade count and volume by window | `opensea tokens activity-stats <chain> <address> [--windows 5m,1h,4h,24h]` |
+| An account's token transfers, swaps, wraps | `opensea tokens account-activity <addr> [--chains <c>] [--tokens <addrs>] [--type swap,send]` |
 | Token groups (one currency across chains) | `opensea token-groups list`, `get <slug>` |
 | Search | `opensea search <query> [--types collection,nft,token,account] [--chains <c>]` |
 | Resolve ENS, username or address | `opensea accounts resolve <identifier>` |
-| Wallet portfolio, P&L, positions | `opensea accounts portfolio <addr>`, `pnl <addr>`, `closed-positions <addr>` |
+| Wallet portfolio, P&L, positions | `opensea accounts portfolio <addr> [--chains <c>]`, `pnl <addr>`, `closed-positions <addr>` |
 | Open or closed NFT positions | `opensea accounts nft-positions <addr> [--state OPEN]` (wallet login required) |
 | A wallet's listings, offers, collections | `opensea accounts listings <addr>`, `offers <addr>`, `offers-received <addr>`, `collections <addr>` |
-| Events | `opensea events by-collection <slug> [--event-type <t>]`, `by-nft ...`, `by-account <addr> [--collection <slug>]`, `list` |
+| Events | `opensea events by-collection <slug> [--event-type <t>]`, `by-nft ...`, `by-account <addr> [--collection <slug>]`, `list`; all take `--after`/`--before <unix_ts>` |
 | Drops and stages | `opensea drops list [--type featured\|upcoming\|recently_minted]`, `drops get <slug>` |
-| Build a mint transaction | `opensea drops mint <slug> --minter <addr> [--quantity <n>] [--token-id <id>]` |
+| Build a mint transaction | `opensea drops mint <slug> --minter <addr> [--quantity <n>] [--token-id <id>] [--skip-balance-check]` |
 | Signals about a subject | `opensea signals list --collection <slug>` |
 | Registered AI tools | `opensea tools search --query <text>`, `tools list`, `tools get <chain> <registry> <id>` |
 | Any endpoint | `opensea api request GET <path> [--params <json>]` |
@@ -109,7 +115,7 @@ Call wallet-scoped endpoints with `opensea api request <METHOD> <path>`: it send
 |---|---|
 | Wallet login, PATs, JWTs, SDK auth | [authentication.md](references/authentication.md) |
 | Creating and publishing drops, editing collection pages | [creators.md](references/creators.md) |
-| Signals, agent accounts, saved tools | [social-and-agents.md](references/social-and-agents.md) |
+| Signals, agent accounts, linked wallets, saved tools | [social-and-agents.md](references/social-and-agents.md) |
 | MCP server setup, tools and scopes | [mcp.md](references/mcp.md) |
 | REST endpoints by family | [rest-api.md](references/rest-api.md) |
 | Real-time WebSocket events | [stream-api.md](references/stream-api.md) |

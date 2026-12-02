@@ -1,5 +1,15 @@
 # @opensea/skill
 
+## 2.40.0
+
+### Minor Changes
+
+- Document CLI commands the skill never mentioned: trait floors, PFP wearers and top PFP collections, NFT metadata validation, collection group facets, token activity stats and account token activity in `opensea-api`; collection rarity settings, logo and banner uploads and visibility, and the drop draft, prereveal, item and allowlist commands in `creators.md`; and linking, unlinking and hiding wallets in `social-and-agents.md`.
+- `write:posts` is a public scope now, so the signals note no longer says `opensea auth scopes` hides it or that browser OAuth rejects it.
+- Document `--contract-address` on `opensea listings best-for-nft`, `opensea offers best-for-nft` and `opensea offers by-nft`, for collections that span several contracts.
+- Document `--after`/`--before` on the per-target event commands, `accounts portfolio --chains`, `nfts list-by-account --collection`, `nfts refresh --ignore-cache`, `drops mint --skip-balance-check`, the creator fee enforcement `--allow-eip7702-transfers` and `--allow-smart-wallet-transfers` flags, and `swaps quote --transaction-format serialized_v1`.
+- The flags in the last two items need the next @opensea/cli release.
+
 ## 2.39.0
 
 ### Minor Changes
