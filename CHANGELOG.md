@@ -1,5 +1,19 @@
 # @opensea/skill
 
+## 2.41.0
+
+### Minor Changes
+
+- Document recent public pack pulls and API key information; requires the CLI release adding these commands.
+- Make the hosted MCP server a first-class setup path: the router and `opensea-api` say to use connected MCP tools first, with MCP key renewal steps.
+- Document the MCP `get_listings`, `get_offers` and `get_order` tools, plus `get_nft_holders`, `get_pack_pulls`, `get_token_groups` and the new `get_collections` and `get_items` includes; and `get_token_price_history`, `get_token_pnl`, the `get_tokens` and `get_profile` includes, and `get_activity` token activity.
+
+## 2.40.1
+
+### Patch Changes
+
+- Document the MCP tools for NFT positions, profile picture wearers, signals, and the trader leaderboard, including the wallet authentication required for NFT positions and signal management.
+
 ## 2.40.0
 
 ### Minor Changes

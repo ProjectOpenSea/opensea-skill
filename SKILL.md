@@ -30,4 +30,6 @@ Entry point for OpenSea agent skills. Pick the sub-skill based on task, then rea
 
 Always read the sub-skill `SKILL.md` before executing. This router intentionally has no operational detail.
 
+If OpenSea MCP tools such as `search_collections` and `get_collections` are already connected, use them for reads: nothing needs installing. Otherwise connect the hosted server at `https://mcp.opensea.io/mcp`, or use the CLI or shell scripts. `opensea-api` covers setup for each.
+
 Wallet setup comes before any write. Token balances and other reads are `opensea-api`.

@@ -20,6 +20,17 @@ Parameters vary by endpoint:
 
 The tool activity endpoint uses `offset` rather than a cursor.
 
+## Pack pulls and API key information
+
+`GET /api/v2/packs/pulls` returns recent public pulls. Optional query parameters are `window` (`day`, `week`, `month`, `all`), `pack_id` (1–64 characters), repeatable `category` (at most 10), `limit` (1–24, default 24), and `cursor`. Follow the response's `next` using `cursor`, keeping all filters unchanged across pages.
+
+```bash
+opensea nfts pack-pulls --window week --category cards --limit 10
+opensea auth key-info
+```
+
+`GET /api/v2/auth/keys/info` requires the API key and reports configured read, write and fulfillment rates and optional expiration; it does not return the key.
+
 ## Supported chains
 
 The chain list changes as chains launch. `GET /api/v2/chains` returns the current identifiers, native symbols and swap support:
@@ -82,6 +93,7 @@ The existing account collections response includes cost basis, P&L, coverage, kn
 | `/api/v2/chain/{chain}/contract/{contract}/nfts` | GET | NFTs by contract |
 | `/api/v2/chain/{chain}/contract/{address}/nfts/{identifier}/refresh` | POST | Refresh NFT metadata |
 | `/api/v2/nfts/batch` | POST | Fetch multiple NFTs in one request |
+| `/api/v2/packs/pulls` | GET | Recent public pack pulls with optional filters and cursor |
 | `/api/v2/chain/{chain}/contract/{contract}/nfts/{token_id}/owners` | GET | Owners of an NFT (paginated for ERC-1155s) |
 | `/api/v2/chain/{chain}/contract/{contract}/nfts/{token_id}/analytics` | GET | Historical sale points for an NFT |
 

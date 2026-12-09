@@ -31,6 +31,14 @@ Read NFT, token, collection, drop, account and event data on every chain OpenSea
 
 ## Setup
 
+Three interfaces reach the same API with the same key. Use the MCP server when the client has it, else the CLI, else the shell scripts.
+
+### MCP server
+
+If the client already lists OpenSea MCP tools (`search_collections`, `get_collections`, `get_items`), use them and skip the rest of Setup. To connect one, add the hosted streamable-HTTP server `https://mcp.opensea.io/mcp` with the key in the `X-API-KEY` header. Nothing installs locally. Without a key the server lists only `get_instant_api_key`: call it, store the key in the client's secret store, then reconnect with the header. Config, tools and scopes are in [references/mcp.md](references/mcp.md).
+
+### CLI
+
 ```bash
 npm install -g @opensea/cli                  # or prefix commands with: npx @opensea/cli
 opensea auth request-key --save --if-missing
@@ -38,15 +46,20 @@ opensea auth request-key --save --if-missing
 
 `request-key --save --if-missing` caches an instant key in `~/.opensea/api_key` (mode 600; `$OPENSEA_CONFIG_DIR` overrides the directory) and never prints it. It does nothing when `OPENSEA_API_KEY` is set or a key is already saved, so running it again reuses the key. A user's `OPENSEA_API_KEY` always wins and is never overwritten. The CLI uses `--api-key`, then `OPENSEA_API_KEY`, then that file, and the shell scripts fall back to the same file.
 
-Without Node, run `scripts/auth/opensea-resolve-key.sh >/dev/null` from this skill's directory (`opensea-api/`) instead. It does the same: env key, else the cached key, else a new key saved to that file.
+### Shell scripts
 
-Always reuse a fetched key: fetching again on every request wastes the rate limit and can leave you with none. Instant keys expire after 7 days. On a 401 or 403 with a cached key, run `opensea auth request-key --save` once to replace it (without Node, `scripts/auth/opensea-resolve-key.sh --force >/dev/null`). On a 429 from the key endpoint, wait instead of looping. For higher limits, create a key at [Settings → Developer](https://docs.opensea.io/reference/api-keys).
+With only curl, run `scripts/auth/opensea-resolve-key.sh >/dev/null` from this skill's directory (`opensea-api/`). It does the same: env key, else the cached key, else a new key saved to that file.
+
+### Keys
+
+Always reuse a fetched key: fetching again on every request wastes the rate limit and can leave you with none. Instant keys expire after 7 days. On a 401 or 403 with a cached key, run `opensea auth request-key --save` once to replace it (without Node, `scripts/auth/opensea-resolve-key.sh --force >/dev/null`). Over MCP, call `get_instant_api_key`, replace the key in the client's secret store, and reconnect so the new `X-API-KEY` header is sent. On a 429 from the key endpoint, wait instead of looping. For higher limits, create a key at [Settings → Developer](https://docs.opensea.io/reference/api-keys).
 
 ## Working rules
 
-- Use the CLI first. Every command takes `--help`; check it for flags this page leaves out.
+- With the MCP server connected, call its tools and read each tool's input schema from `tools/list`. The tables below list CLI commands. MCP tools cover search, collections (including trait floors, holders and offer depth), NFTs (including owners, sale history and pack pulls), tokens (including price history, holders and pools), accounts (including portfolio and token P&L), activity, drops, listings, offers and order lookups. When a read has no MCP tool, use the CLI or the scripts.
+- Otherwise use the CLI first. Every command takes `--help`; check it for flags this page leaves out.
 - Save context: `--format toon` uses about 40% fewer tokens than JSON, `--fields a,b` keeps only those fields, and `--max-lines <n>` truncates.
-- Paginate with `--limit` and `--next <cursor>` until the response has no `next`. `tools activity` uses `--offset`.
+- Paginate with `--limit` and `--next <cursor>` until the response has no `next`. `nfts pack-pulls` uses `--cursor`; `tools activity` uses `--offset`.
 - Filter on the server (`--traits`, `--chains`, `--event-type`) instead of paging through everything.
 - The CLI retries 429 and 5xx up to 3 times (`--max-retries`). Exit codes: `0` success, `1` API error, `2` auth error, `3` rate limited.
 - Amounts are raw base units unless the field says otherwise. Read the `decimals` field; stablecoins often use 6.
@@ -66,6 +79,8 @@ Always reuse a fetched key: fetching again on every request wastes the rate limi
 | NFTs in a collection | `opensea nfts list-by-collection <slug> [--traits <json>] [--limit <n>]` |
 | One NFT, its owners, sale history | `opensea nfts get <chain> <contract> <token_id>`, `owners ...`, `analytics ...` |
 | NFTs held by a wallet | `opensea nfts list-by-account <chain> <address> [--collection <slug>]` |
+| Recent pack pulls | `opensea nfts pack-pulls [--window week] [--pack-id <id>] [--category <category>] [--limit <n>] [--cursor <cursor>]` |
+| Current API key's rates and expiration | `opensea auth key-info` |
 | Refresh NFT metadata | `opensea nfts refresh <chain> <contract> <token_id> [--ignore-cache]` |
 | Check how OpenSea would ingest an NFT's metadata | `opensea nfts validate-metadata <chain> <contract> <token_id> [--ignore-cache]` |
 | Search a collection group, such as trading cards | `opensea nfts list-by-group <group> [--grader <v>] ...`, `group-facets <group> [--facet-type <t>]` |
@@ -107,7 +122,7 @@ opensea auth scopes                                    # list scopes
 opensea auth revoke                                    # when done
 ```
 
-Call wallet-scoped endpoints with `opensea api request <METHOD> <path>`: it sends the stored JWT and refreshes it when expired. The CLI does not export that JWT, by design. Request the smallest scope set. A 403 means a missing scope: log in again with it instead of retrying. Flows, SDK usage and recovery rules are in [references/authentication.md](references/authentication.md).
+Call wallet-scoped endpoints with `opensea api request <METHOD> <path>`: it sends the stored JWT and refreshes it when expired. The CLI does not export that JWT, by design. Over MCP, send the JWT as `Authorization: Bearer <jwt>` or sign in through an OAuth-capable client (see [references/mcp.md](references/mcp.md#wallet-scoped-tools)). Request the smallest scope set. A 403 means a missing scope: log in again with it instead of retrying. Flows, SDK usage and recovery rules are in [references/authentication.md](references/authentication.md).
 
 ## More
 

@@ -22,10 +22,12 @@ Hosted at `https://mcp.opensea.io/mcp` (streamable HTTP).
 | Area | Tools |
 |---|---|
 | Search | `search` (all types), `search_collections`, `search_items`, `search_tokens`, `search_tools`, `fetch` (full entity by id) |
-| Collections | `get_collections`, `get_collection_stats`, `get_collection_floor_prices`, `get_trending_collections`, `get_top_collections` |
-| NFTs and activity | `get_items`, `get_activity` |
-| Tokens | `get_tokens`, `get_trending_tokens`, `get_top_tokens`, `get_token_swap_quote` |
-| Wallets and accounts | `get_profile`, `account_lookup`, `get_nft_balances`, `get_token_balances`, `get_account_collections` |
+| Collections | `get_collections` (includes `traits`, `trait_floors`, `offer_aggregates`, `top_holders`, `depth`), `get_nft_holders` (collection holders or one NFT's owners), `get_collection_stats`, `get_collection_floor_prices`, `get_trending_collections`, `get_top_collections` |
+| NFTs and activity | `get_items` (include `sale_history`), `get_activity`, `get_pfp_wearers`, `get_pack_pulls` |
+| Listings, offers and orders | `get_listings`, `get_offers`, `get_order` (each list takes a `scope`: collection, trait, item or account) |
+| Tokens | `get_tokens` (includes `activity_stats`, `holders`, `liquidity_pools`), `get_token_price_history` (price or OHLCV), `get_token_groups`, `get_trending_tokens`, `get_top_tokens`, `get_token_swap_quote`, `get_trader_leaderboard` |
+| Signals | `get_signals` (read public posts) |
+| Wallets and accounts | `get_profile` (include `portfolio`), `get_token_pnl` (token P&L and closed positions), `account_lookup`, `get_nft_balances`, `get_token_balances`, `get_account_collections` |
 | Drops | `get_upcoming_drops`, `get_drop_details`, `get_mint_action`, `deploy_seadrop_contract`, `get_deploy_receipt` |
 | Tool registry | `search_tools`, `get_tool` |
 | Utility | `get_chains`, `get_instant_api_key` |
@@ -40,6 +42,7 @@ The server takes the wallet from the verified JWT and enforces the scope. Never 
 
 | Scope | Tool |
 |---|---|
+| Wallet JWT (no specific scope) | `get_nft_positions` |
 | `read:eligibility` | `check_drop_eligibility` |
 | `read:favorites` | `get_favorites` |
 | `read:social` | `view_social_graph` |
@@ -47,6 +50,7 @@ The server takes the wallet from the verified JWT and enforces the scope. Never 
 | `read:wallets` | `get_agent_relationships` |
 | `write:favorites` | `manage_watchlist` |
 | `write:orders` | `cancel_orders` |
+| `write:posts` | `manage_signals` (create or delete a post) |
 | `write:drops` | `manage_drops` |
 | `write:collections` | `manage_collections` |
 | `write:profile` | `manage_profile` |

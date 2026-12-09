@@ -23,6 +23,7 @@ Prefer the CLI when Node is available: it covers every endpoint here and more. F
 | `accounts/opensea-resolve-account.sh` | `<identifier>` |
 | `assets/opensea-assets-transfer.sh` | `<body_json>` |
 | `auth/opensea-auth-request-key.sh` | `(no arguments)` |
+| `auth/opensea-key-info.sh` | `(no arguments)` |
 | `auth/opensea-resolve-key.sh` | `[--force]` |
 | `collections/opensea-collection-floor-prices.sh` | `<collection_slug> [timeframe] [resolution]` |
 | `collections/opensea-collection-holders.sh` | `<collection_slug> [limit] [cursor] [sort_direction] [owned_by]` |
@@ -48,6 +49,7 @@ Prefer the CLI when Node is available: it covers every endpoint here and more. F
 | `nfts/opensea-nft-owners.sh` | `<chain> <contract> <token_id> [limit] [next]` |
 | `nfts/opensea-nft.sh` | `<chain> <contract_address> <token_id>` |
 | `nfts/opensea-nfts-batch.sh` | `<body_json>` |
+| `nfts/opensea-pack-pulls.sh` | `[url-encoded-query]` |
 | `offers/opensea-best-offer.sh` | `<collection_slug> <token_id>` |
 | `offers/opensea-offers-collection.sh` | `<collection_slug> [limit] [next]` |
 | `offers/opensea-offers-nft.sh` | `<chain> <contract_address> <token_id> [limit]` |
