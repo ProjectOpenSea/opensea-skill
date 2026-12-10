@@ -444,6 +444,8 @@ Each action carries `transaction` submission data. Follow its fields exactly:
 | 429 | Rate limited |
 | 500 | Server error |
 
+Rejected listings and offers return 400 with one message per reason in `errors` and a matching code in `codes`, for example `BASIC_ITEM_OFFER_MIN_OUTBID_INCREMENT`, `BASIC_ITEM_OFFER_EXPIRATION_TOO_SOON`, `EXPIRATION_TOO_SOON`, `EXPIRATION_TOO_DISTANT`, `INSUFFICIENT_PAYMENT_ASSET_BALANCE`, `SEAPORT_ERC20_INSUFFICIENT_ALLOWANCE`, `MARKETPLACE_FEE_INCORRECT` or `MAX_ACTIVE_ORDERS_REACHED`. `TEMPORARILY_UNAVAILABLE` means a check could not run; retry. Branch on `codes`, not on the message. The full list is in the `V1ErrorWrapper` schema of the OpenAPI spec.
+
 ## Rate limits
 
 Limits apply per account, across all its API keys. Details are in [rest-api.md](../../opensea-api/references/rest-api.md#rate-limits).

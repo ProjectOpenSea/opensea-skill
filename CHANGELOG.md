@@ -1,5 +1,12 @@
 # @opensea/skill
 
+## 2.41.2
+
+### Patch Changes
+
+- Document the `codes` array on REST error bodies: the generic and request-shape codes in `opensea-api`'s REST reference, order creation rejection codes in `opensea-marketplace`, and that the CLI prints `codes` on stderr.
+- Document `opensea orders duration-limits` in `opensea-marketplace`, for checking the allowed expiration range before creating a listing or offer; requires the CLI release adding the command.
+
 ## 2.41.1
 
 ### Patch Changes

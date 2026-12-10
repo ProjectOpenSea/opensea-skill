@@ -335,6 +335,29 @@ A `429` response includes these headers:
 | 429 | Rate limited |
 | 500 | Server error |
 
+Every error body has `errors` (messages) and `codes`, one stable upper-case code per message in the same order. Branch on `codes`; messages can change, and new codes can appear, so treat an unknown one like the generic code for the status. The single `code` field is deprecated.
+
+```json
+{"errors": ["Validation error: outbid by at least 5%"], "codes": ["BASIC_ITEM_OFFER_MIN_OUTBID_INCREMENT"]}
+```
+
+| Code | Status or cause |
+|------|-----------------|
+| `VALIDATION_ERROR` | 400, 422 and other 4xx without a specific code |
+| `UNAUTHORIZED` | 401 |
+| `FORBIDDEN` | 403 |
+| `NOT_FOUND` | 404 |
+| `CONFLICT` | 409 |
+| `RATE_LIMITED` | 429 |
+| `TEMPORARILY_UNAVAILABLE` | 503, 504, or an order check that could not run; retry later |
+| `INTERNAL_ERROR` | 500 and other 5xx |
+| `INVALID_PARAMETER`, `MISSING_PARAMETER`, `MISSING_HEADER` | A query, path or header problem |
+| `MALFORMED_REQUEST_BODY`, `UNSUPPORTED_MEDIA_TYPE` | The request body could not be read |
+| `PATH_NOT_FOUND` | No such endpoint |
+| `INVALID_CURSOR` | A pagination cursor that is malformed or expired |
+
+Swap `route_errors` and 405 bodies use other shapes and have no `codes`.
+
 ## Tips
 
 1. Collection endpoints take slugs, not addresses.

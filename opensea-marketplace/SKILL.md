@@ -77,6 +77,8 @@ Add `--dry-run`, then `--send --yes --expect-plan <digest>` once the user approv
 | Cancel onchain | `opensea orders cancel-actions <chain> <protocol_address> <order_hash> --body cancel.json` (`{"address": "0xMAKER"}`) | EVM only |
 | Cancel offchain (SignedZone orders, `write:orders`) | `opensea orders cancel <chain> <protocol_address> <order_hash>` | n/a |
 
+Before choosing an expiration for a listing or offer, read the allowed range with `opensea orders duration-limits <item_offer|collection_offer|trait_offer|listing>` (minimum, maximum and preset durations in seconds, EVM only), and pick an expiration inside it. Order creation runs its own duration checks and rejects an expiration it does not accept with `EXPIRATION_TOO_SOON`, `BASIC_ITEM_OFFER_EXPIRATION_TOO_SOON` or `EXPIRATION_TOO_DISTANT`.
+
 Request bodies. `fulfill.json` for a listing:
 
 ```json
@@ -132,7 +134,7 @@ Details: [marketplace-api.md](references/marketplace-api.md#solana-transaction-s
 
 | Status | Action |
 |---|---|
-| 400 | Check the hash, chain and protocol address match the order |
+| 400 | Check the hash, chain and protocol address match the order. Order creation rejections name the reason in `codes`; see [error codes](references/marketplace-api.md#error-codes) |
 | 401 | Check `OPENSEA_API_KEY`; for `orders cancel`, the wallet JWT |
 | 404 | The order expired, filled or was cancelled. Re-query listings or offers |
 | 429 | Back off. The CLI retries automatically and exits `3` when it gives up |
