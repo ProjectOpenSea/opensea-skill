@@ -1,5 +1,11 @@
 # @opensea/skill
 
+## 2.41.1
+
+### Patch Changes
+
+- Stream API reference: send the API key in the `X-API-KEY` header (or an `os.key.<key>` WebSocket subprotocol entry in browsers) instead of the `token` URL parameter.
+
 ## 2.41.0
 
 ### Minor Changes

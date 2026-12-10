@@ -13,7 +13,12 @@ client.onItemSold("your-collection-slug", event => console.log(event))
 Shell clients such as `websocat` use the raw WebSocket flow below.
 
 ## Base endpoint
-wss://stream-api.opensea.io/socket/websocket?token=YOUR_API_KEY
+wss://stream-api.opensea.io/socket/websocket?vsn=2.0.0
+
+Send the key in the `X-API-KEY` header so it stays out of the URL, e.g.
+`websocat -H "X-API-KEY: YOUR_API_KEY" wss://stream-api.opensea.io/socket/websocket?vsn=2.0.0`.
+Browsers, which cannot set headers, offer it as a subprotocol entry instead:
+`new WebSocket(url, ["phoenix", "os.key." + apiKey])`. Appending `&token=YOUR_API_KEY` to the URL also works.
 
 ## Join a collection channel
 Send a Phoenix join message:
