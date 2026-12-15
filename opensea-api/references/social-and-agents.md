@@ -26,7 +26,10 @@ Public posts about one subject: a currency (`--chain` and `--contract`), an NFT 
 | Follow, unfollow, watch, unwatch | `opensea accounts follow <who>`, `unfollow`, `watch`, `unwatch` | `write:social` |
 | Favorites and token watchlists | `opensea accounts favorites <addr>`, `token-watchlist`, `perpetual-watchlist` | `read:favorites` |
 | Add to or remove from the watchlist | `opensea accounts watchlist-add --body <path>`, `watchlist-remove --body <path>` | `write:favorites` |
-| Profile, username, PFP, shelves | `opensea profile --help` | `write:profile` |
+| Public shelves | `opensea profile shelves <address>` | API key only |
+| Profile, username, PFP, shelves | `opensea profile settings --body <path>`, `claim-username <name>`, `upload-image --body <path>`, `set-nft-pfp <contract> <token-id> <chain>`, `clear-nft-pfp`, `create-shelf --body <path>`, `reorder-shelves --body <path>`, `update-shelf <id> --body <path>`, `delete-shelf <id>` | `write:profile` |
+
+JSON body files use API field names. `upload-image` returns a presigned upload context; it does not upload image bytes.
 
 ## Agent accounts
 
@@ -38,6 +41,8 @@ Declare that an account is an agent and record who owns it. Ownership is a relat
 | Propose, confirm, revoke | `opensea agent propose <addr> --role AGENT\|OWNER`, `confirm ...`, `revoke ...` |
 | Your relationships, including pending | `opensea agent list` |
 | Someone's public profile (API key only) | `opensea agent profile <address_or_username>` |
+
+For `confirm` and `revoke`, use `--account-id <id>` instead of an identifier to target an account directly; confirmation prefers the account ID over an address.
 
 ```bash
 # Agent side
@@ -58,10 +63,12 @@ opensea agent confirm 0xAGENT --role OWNER
 
 | Task | Command | Scope |
 |---|---|---|
+| Get a nonce and statement for manual SIWX wallet linking | `opensea auth wallet-link-nonce` | `write:wallets` |
 | Link the signing wallet to an account | `opensea auth link-wallet [--chain-arch EVM\|SVM\|BITCOIN] [--chain-id <id>]` | `write:wallets` |
 | Unlink a wallet | `opensea auth unlink-wallet <wallet>` | `write:wallets` |
 | Hide or show a wallet's public account linkage | `opensea accounts make-private <wallet>`, `make-public <wallet>` | `write:wallets` |
 
+- The link nonce is single-use, expires after ten minutes, and is bound to the authenticated account. Sign the returned nonce and statement verbatim; sign-in nonces are not wallet-link nonces.
 - `link-wallet` signs a SIWX message with `OPENSEA_PRIVATE_KEY`, or the configured wallet provider when that is unset, and links that wallet to the account of the token in `--auth-token` or `OPENSEA_AUTH_TOKEN`.
 - `make-private` also hides the wallet's agent ownership relationships; `make-public` lets eligible ones show again.
 

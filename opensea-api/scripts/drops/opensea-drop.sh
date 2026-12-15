@@ -7,6 +7,10 @@ if [ "$#" -ne 1 ]; then
   exit 1
 fi
 
-slug="$1"
+script_dir="$(dirname "$0")"
+# shellcheck source=../_url.sh disable=SC1091
+source "$script_dir/../_url.sh"
 
-"$(dirname "$0")/../opensea-get.sh" "/api/v2/drops/${slug}"
+slug=$(url_path_segment "$1" "collection slug")
+
+"$script_dir/../opensea-get.sh" "/api/v2/drops/${slug}"

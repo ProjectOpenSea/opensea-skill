@@ -6,8 +6,5 @@ if [ "$#" -ne 3 ]; then
   exit 1
 fi
 
-chain="$1"
-contract="$2"
-token_id="$3"
-
-"$(dirname "$0")/../opensea-get.sh" "/api/v2/chain/${chain}/contract/${contract}/nfts/${token_id}"
+path=$(node "$(dirname "$0")/_nft-path.cjs" nft "$1" "$2" "$3")
+"$(dirname "$0")/../opensea-get.sh" "$path"

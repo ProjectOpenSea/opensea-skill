@@ -16,7 +16,7 @@ payment_token="$5"
 quantity="${6:-1}"
 null_address="0x0000000000000000000000000000000000000000"
 
-if [[ ! "$slug" =~ ^[a-zA-Z0-9._-]+$ ]]; then
+if [[ ! "$slug" =~ ^[a-zA-Z0-9._-]+$ || "$slug" = "." || "$slug" = ".." ]]; then
   echo "opensea-drop-cross-chain-mint.sh: invalid collection slug" >&2
   exit 1
 fi

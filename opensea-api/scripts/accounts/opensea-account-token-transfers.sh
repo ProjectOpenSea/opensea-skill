@@ -7,13 +7,17 @@ if [ "$#" -lt 3 ]; then
   exit 1
 fi
 
-address="$1"
+address="$(node "$(dirname "$0")/_account-path.cjs" "$1")"
 contract_address="$2"
 chain="$3"
 limit="${4:-20}"
 next="${5:-}"
 
-query="contract_address=$contract_address&chain=$chain&limit=$limit"
-[ -n "$next" ] && query="$query&next=$next"
+query=$(node -e '
+  const [contractAddress, chain, limit, next] = process.argv.slice(1)
+  const params = new URLSearchParams({ contract_address: contractAddress, chain, limit })
+  if (next) params.set("next", next)
+  process.stdout.write(params.toString())
+' -- "$contract_address" "$chain" "$limit" "$next")
 
 "$(dirname "$0")/../opensea-get.sh" "/api/v2/account/${address}/pnl/token-transfers" "$query"

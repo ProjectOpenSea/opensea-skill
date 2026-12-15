@@ -6,6 +6,8 @@ if [ "$#" -ne 1 ]; then
   exit 1
 fi
 
-slug="$1"
+# shellcheck source=_collection-url.sh disable=SC1091
+source "$(dirname "$0")/_collection-url.sh"
+slug="$(collection_slug "$1")"
 
 "$(dirname "$0")/../opensea-get.sh" "/api/v2/collections/${slug}"

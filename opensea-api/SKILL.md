@@ -77,7 +77,7 @@ Always reuse a fetched key: fetching again on every request wastes the rate limi
 | Trending or top collections | `opensea collections trending [--timeframe <tf>] [--chains <c>]`, `top [--sort-by <field>]` |
 | Floor history, holders, offer depth | `opensea collections floor-prices <slug>`, `holders <slug>`, `offer-aggregates <slug>` |
 | NFTs in a collection | `opensea nfts list-by-collection <slug> [--traits <json>] [--limit <n>]` |
-| One NFT, its owners, sale history | `opensea nfts get <chain> <contract> <token_id>`, `owners ...`, `analytics ...` |
+| One NFT, its metadata, owners, sale history | `opensea nfts get <chain> <contract> <token_id>`, `metadata ...`, `owners ...`, `analytics ...` |
 | NFTs held by a wallet | `opensea nfts list-by-account <chain> <address> [--collection <slug>]` |
 | Recent pack pulls | `opensea nfts pack-pulls [--window week] [--pack-id <id>] [--category <category>] [--limit <n>] [--cursor <cursor>]` |
 | Current API key's rates and expiration | `opensea auth key-info` |
@@ -86,8 +86,8 @@ Always reuse a fetched key: fetching again on every request wastes the rate limi
 | Search a collection group, such as trading cards | `opensea nfts list-by-group <group> [--grader <v>] ...`, `group-facets <group> [--facet-type <t>]` |
 | Best listings in a collection | `opensea listings best <slug> [--traits <json>]` |
 | Best listing or offer for one NFT | `opensea listings best-for-nft <slug> <token_id>`, `opensea offers best-for-nft <slug> <token_id>`, `opensea offers by-nft <slug> <token_id>`; add `--contract-address <addr>` when the collection spans several contracts |
-| All listings or offers | `opensea listings all <slug> [--maker <addr>]`, `opensea offers all <slug>`, `offers collection <slug>` |
-| Trait offers | `opensea offers traits <slug> --type <t> --value <v>` |
+| All listings or offers | `opensea listings all <slug> [--maker <addr>]`, `opensea offers all <slug> [--maker <addr>]`, `opensea offers collection <slug>` |
+| Trait offers | `opensea offers traits <slug> --type <t> --value <v>` or `opensea offers traits <slug> --mode NUMERIC` to discover offers by category |
 | Order by hash | `opensea orders get <chain> <protocol_address> <order_hash>` |
 | Trending or top tokens | `opensea tokens trending [--chains <c>]`, `tokens top` |
 | OpenSea token trader rankings | `opensea traders list [--timeframe <window>]` |

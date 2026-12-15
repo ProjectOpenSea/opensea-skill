@@ -7,18 +7,18 @@ if [ "$#" -lt 3 ]; then
   exit 1
 fi
 
-chain="$1"
-address="$2"
+chain="$(node "$(dirname "$0")/_token-path.cjs" "$1")"
+address="$(node "$(dirname "$0")/_token-path.cjs" "$2")"
 start_time="$3"
 end_time="${4:-}"
 bucket_size="${5:-}"
 
-query="start_time=$start_time"
-if [ -n "$end_time" ]; then
-  query="$query&end_time=$end_time"
-fi
-if [ -n "$bucket_size" ]; then
-  query="$query&bucket_size=$bucket_size"
-fi
+query=$(node -e '
+  const [start_time, end_time, bucket_size] = process.argv.slice(1)
+  const params = new URLSearchParams({ start_time })
+  if (end_time) params.set("end_time", end_time)
+  if (bucket_size) params.set("bucket_size", bucket_size)
+  process.stdout.write(params.toString())
+' -- "$start_time" "$end_time" "$bucket_size")
 
 "$(dirname "$0")/../opensea-get.sh" "/api/v2/chain/${chain}/token/${address}/price_history" "$query"

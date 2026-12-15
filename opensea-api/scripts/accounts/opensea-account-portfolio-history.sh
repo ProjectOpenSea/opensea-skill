@@ -7,12 +7,14 @@ if [ "$#" -lt 1 ]; then
   exit 1
 fi
 
-address="$1"
+address="$(node "$(dirname "$0")/_account-path.cjs" "$1")"
 timeframe="${2:-}"
 
-query=""
-if [ -n "$timeframe" ]; then
-  query="timeframe=$timeframe"
-fi
+query=$(node -e '
+  const [timeframe] = process.argv.slice(1)
+  const params = new URLSearchParams()
+  if (timeframe) params.set("timeframe", timeframe)
+  process.stdout.write(params.toString())
+' -- "$timeframe")
 
 "$(dirname "$0")/../opensea-get.sh" "/api/v2/account/${address}/portfolio/history" "$query"

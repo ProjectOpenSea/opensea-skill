@@ -55,18 +55,12 @@ if [ -n "$units_to_fill" ] && [[ ! "$units_to_fill" =~ ^[1-9][0-9]*$ ]]; then
   echo "opensea-fulfill-offer-actions.sh: units-to-fill must be a positive integer" >&2
   exit 1
 fi
+if [ -n "$units_to_fill" ] && ! node -e 'process.exit(Number.isSafeInteger(Number(process.argv[1])) ? 0 : 1)' "$units_to_fill"; then
+  echo "opensea-fulfill-offer-actions.sh: units-to-fill must be a safe integer" >&2
+  exit 1
+fi
 command -v jq >/dev/null || {
   echo "opensea-fulfill-offer-actions.sh: jq is required" >&2
-  exit 1
-}
-
-key="${OPENSEA_API_KEY:-}"
-key_file="${OPENSEA_CONFIG_DIR:-${HOME:-}/.opensea}/api_key"
-if [ -z "$key" ] && [ -r "$key_file" ]; then
-  key=$(tr -d '[:space:]' <"$key_file")
-fi
-[ -n "$key" ] || {
-  echo "opensea-fulfill-offer-actions.sh: OPENSEA_API_KEY is required (or a key cached in ~/.opensea/api_key)" >&2
   exit 1
 }
 
@@ -87,24 +81,5 @@ body=$(jq -n \
   + (if $contract == "" then {} else {consideration: {asset_contract_address: $contract, token_id: $token_id}} end)
   + (if $units_to_fill == "" then {} else {units_to_fill: ($units_to_fill | tonumber)} end)')
 
-base="${OPENSEA_BASE_URL:-https://api.opensea.io}"
-response_file=$(mktemp)
-trap 'rm -f "$response_file"' EXIT
-if ! http_code=$(curl -sS --connect-timeout 10 --max-time 30 \
-  -X POST "$base/api/v2/offers/fulfillment/actions" \
-  -H "x-api-key: $key" \
-  -H "User-Agent: opensea-skill/1.0" \
-  -H "Content-Type: application/json" \
-  --data "$body" \
-  -o "$response_file" \
-  -w '%{http_code}'); then
-  echo "opensea-fulfill-offer-actions.sh: request failed" >&2
-  exit 1
-fi
-
-if [[ ! "$http_code" =~ ^2 ]]; then
-  echo "opensea-fulfill-offer-actions.sh: HTTP $http_code error" >&2
-  jq . "$response_file" >&2 || sed -n '1,120p' "$response_file" >&2
-  exit 1
-fi
-jq . "$response_file"
+OPENSEA_AUTH_TOKEN='' "$(dirname "$0")/../../opensea-api/scripts/opensea-post.sh" \
+  "/api/v2/offers/fulfillment/actions" "$body"

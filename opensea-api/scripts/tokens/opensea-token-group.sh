@@ -7,6 +7,6 @@ if [ "$#" -ne 1 ]; then
   exit 1
 fi
 
-slug="$1"
+slug="$(node "$(dirname "$0")/_token-path.cjs" "$1")"
 
 "$(dirname "$0")/../opensea-get.sh" "/api/v2/token-groups/${slug}"

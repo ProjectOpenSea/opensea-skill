@@ -7,22 +7,20 @@ if [ "$#" -lt 2 ]; then
   exit 1
 fi
 
-chain="$1"
-address="$2"
+chain="$(node "$(dirname "$0")/_token-path.cjs" "$1")"
+address="$(node "$(dirname "$0")/_token-path.cjs" "$2")"
 limit="${3:-20}"
 cursor="${4:-}"
 sort_by="${5:-}"
 sort_direction="${6:-}"
 
-query="limit=$limit"
-if [ -n "$cursor" ]; then
-  query="$query&cursor=$cursor"
-fi
-if [ -n "$sort_by" ]; then
-  query="$query&sort_by=$sort_by"
-fi
-if [ -n "$sort_direction" ]; then
-  query="$query&sort_direction=$sort_direction"
-fi
+query=$(node -e '
+  const [limit, cursor, sort_by, sort_direction] = process.argv.slice(1)
+  const params = new URLSearchParams({ limit })
+  for (const [key, value] of Object.entries({ cursor, sort_by, sort_direction })) {
+    if (value) params.set(key, value)
+  }
+  process.stdout.write(params.toString())
+' -- "$limit" "$cursor" "$sort_by" "$sort_direction")
 
 "$(dirname "$0")/../opensea-get.sh" "/api/v2/chain/${chain}/token/${address}/holders" "$query"

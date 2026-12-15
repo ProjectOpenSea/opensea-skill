@@ -9,15 +9,10 @@ limit="${2-}"
 chains="${3-}"
 cursor="${4-}"
 
-query="type=$type"
-if [ -n "$limit" ]; then
-  query="$query&limit=$limit"
-fi
-if [ -n "$chains" ]; then
-  query="$query&chains=$chains"
-fi
-if [ -n "$cursor" ]; then
-  query="$query&cursor=$cursor"
-fi
+script_dir="$(dirname "$0")"
+# shellcheck source=../_url.sh disable=SC1091
+source "$script_dir/../_url.sh"
 
-"$(dirname "$0")/../opensea-get.sh" "/api/v2/drops" "$query"
+query=$(url_query type "$type" limit "$limit" chains "$chains" cursor "$cursor")
+
+"$script_dir/../opensea-get.sh" "/api/v2/drops" "$query"

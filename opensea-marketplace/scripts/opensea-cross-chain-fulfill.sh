@@ -3,6 +3,7 @@ set -euo pipefail
 
 usage() {
   echo "Usage: opensea-cross-chain-fulfill.sh [--recipient <address>] <fulfiller> <payment_chain> <payment_token> <listing_chain> <protocol_address> <hash1> [hash2 ...]" >&2
+  echo "       opensea-cross-chain-fulfill.sh --body <path>  # full API JSON, unsigned output only" >&2
   echo "" >&2
   echo "Get cross-chain fulfillment data for one or more listings." >&2
   echo "Supports same-chain, cross-token, and cross-chain purchases." >&2
@@ -28,6 +29,12 @@ usage() {
   echo "  opensea-cross-chain-fulfill.sh --recipient 0xRecipient 0xBuyer base 0x0000000000000000000000000000000000000000 ethereum 0x0000000000000068f116a894984e2db1123eb395 0xOrderHash" >&2
   exit 1
 }
+
+if [ "${1:-}" = "--body" ]; then
+  [ "$#" -eq 2 ] || usage
+  body=$(<"$2")
+  exec "$(dirname "$0")/../../opensea-api/scripts/opensea-post.sh" "/api/v2/listings/cross_chain_fulfillment_data" "$body"
+fi
 
 recipient=""
 if [ "${1:-}" = "--recipient" ]; then
@@ -100,6 +107,7 @@ if [ -n "$recipient" ]; then
   recipient_field=",\"recipient\":\"$recipient\""
 fi
 
-body="{\"listings\":$listings,\"fulfiller\":{\"address\":\"$fulfiller\"},\"payment\":{\"chain\":\"$payment_chain\",\"token_address\":\"$payment_token\"}$recipient_field}"
+payment_token_json=$(node -e 'process.stdout.write(JSON.stringify(process.argv[1]))' "$payment_token")
+body="{\"listings\":$listings,\"fulfiller\":{\"address\":\"$fulfiller\"},\"payment\":{\"chain\":\"$payment_chain\",\"token_address\":$payment_token_json}$recipient_field}"
 
-"$(dirname "$0")/opensea-post.sh" "/api/v2/listings/cross_chain_fulfillment_data" "$body"
+"$(dirname "$0")/../../opensea-api/scripts/opensea-post.sh" "/api/v2/listings/cross_chain_fulfillment_data" "$body"

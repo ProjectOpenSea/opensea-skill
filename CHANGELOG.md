@@ -1,5 +1,240 @@
 # @opensea/skill
 
+## 2.42.38
+
+### Patch Changes
+
+- Add a shell wrapper and reference for collection best listings.
+
+## 2.42.37
+
+### Patch Changes
+
+- Use the shared API helper for offer creation actions and document offer query, submission, and transaction-data requirements.
+
+## 2.42.36
+
+### Patch Changes
+
+- Document collection editing, signed image uploads, and analytics filters. Reject extra positional arguments in the collection holders and floor history scripts.
+
+## 2.42.35
+
+### Patch Changes
+
+- Route listing and offer fulfillment through the shared API helper, accept full cross-chain fulfillment JSON requests, and clarify unsigned actions, quoted gas, and asset transfer requests.
+
+## 2.42.34
+
+### Patch Changes
+
+- Safely encode drop deploy bodies, request paths, and calendar filters. Send account favorites and collections chain filters as repeated query parameters and skip blank pack rip categories.
+
+## 2.42.33
+
+### Patch Changes
+
+- Keep API credentials out of curl command-line arguments in the shared shell helpers.
+
+## 2.42.32
+
+### Patch Changes
+
+- Document decimal token units for collection sweep prices and warn that the per-item filter is not a cross-currency spend limit.
+
+## 2.42.31
+
+### Patch Changes
+
+- Encode collection order script paths and query values and expose maker and private-listing filters.
+
+## 2.42.30
+
+### Patch Changes
+
+- Add a shell script for order duration limits.
+
+## 2.42.29
+
+### Patch Changes
+
+- Restore node-free collection read scripts and expose offer depth and volume history options.
+
+## 2.42.28
+
+### Patch Changes
+
+- Update NFT offer scripts to the public API, retire the old NFT listing endpoint, and add best-order filters. The NFT offers script now requires a collection slug instead of a chain.
+
+## 2.42.27
+
+### Patch Changes
+
+- Allow selecting the order protocol in the lookup script and safely encode order paths.
+
+## 2.42.26
+
+### Patch Changes
+
+- Repair fulfillment scripts, expose request options, validate action quantities, and safely encode cross-chain payment tokens.
+
+## 2.42.25
+
+### Patch Changes
+
+- Document that batch token lookup omits tokens not found by the API.
+
+## 2.42.24
+
+### Patch Changes
+
+- Add a token details lookup script.
+
+## 2.42.23
+
+### Patch Changes
+
+- Document the wallet-link nonce command and signing requirements.
+
+## 2.42.22
+
+### Patch Changes
+
+- Add account pack rip history guidance and script.
+
+## 2.42.21
+
+### Patch Changes
+
+- Clarify wallet expansion visibility and caching requirements.
+
+## 2.42.20
+
+### Patch Changes
+
+- Encode token and account path segments and liquidity pool query values safely in read scripts.
+
+## 2.42.19
+
+### Patch Changes
+
+- Add a trait-floor script and REST endpoint reference; preserve collection script slugs and query values.
+
+## 2.42.18
+
+### Patch Changes
+
+- Correct account offer and listing filter serialization.
+- Encode account read script path segments and reject empty or dot segments.
+
+## 2.42.17
+
+### Patch Changes
+
+- Encode NFT script paths and owner pagination values.
+
+## 2.42.16
+
+### Patch Changes
+
+- Add a token activity statistics script.
+
+## 2.42.15
+
+### Patch Changes
+
+- Add an NFT collection lookup command reference and script.
+
+## 2.42.14
+
+### Patch Changes
+
+- Document stage and price safeguards for drop mint commands.
+
+## 2.42.13
+
+### Patch Changes
+
+- Document agent relationship confirmation and revocation by account ID.
+
+## 2.42.12
+
+### Patch Changes
+
+- Preserve quoted and escaped collection slugs in the batch script.
+
+## 2.42.11
+
+### Patch Changes
+
+- Document profile commands and distinguish public shelf reads from authenticated writes.
+
+## 2.42.10
+
+### Patch Changes
+
+- Document how to request unsigned multi-asset swap transactions.
+
+## 2.42.9
+
+### Patch Changes
+
+- Document verified tool usage reporting.
+
+## 2.42.8
+
+### Patch Changes
+
+- Document contract and payment token lookups in the API reference.
+
+## 2.42.7
+
+### Patch Changes
+
+- Document search filters, defaults, and limits in the REST reference.
+
+## 2.42.6
+
+### Patch Changes
+
+- Support multiple event types and collection event filters in examples and scripts.
+
+## 2.42.5
+
+### Patch Changes
+
+- Document token API query parameters, commands, and examples, add an account token activity script, and preserve reserved characters in token script cursors and timestamps.
+
+## 2.42.4
+
+### Patch Changes
+
+- Document drop editor and allowlist operations in the API reference.
+
+## 2.42.3
+
+### Patch Changes
+
+- Document collection ranking filters and examples in the REST reference, and encode ranking script query values so cursors round-trip correctly.
+
+## 2.42.2
+
+### Patch Changes
+
+- Add chain filtering to the portfolio script, NFT position query coverage, and safe account query encoding.
+
+## 2.42.1
+
+### Patch Changes
+
+- Add order duration selection bounds to the REST endpoint reference.
+
+## 2.42.0
+
+### Minor Changes
+
+- Document NFT metadata, validation and group-search commands and add a shell wrapper for the metadata endpoint.
+
 ## 2.41.2
 
 ### Patch Changes

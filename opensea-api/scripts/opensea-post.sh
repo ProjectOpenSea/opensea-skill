@@ -3,6 +3,8 @@ set -euo pipefail
 
 # shellcheck source=_response-markers.sh disable=SC1091
 source "$(dirname "$0")/_response-markers.sh"
+# shellcheck source=_curl-auth.sh disable=SC1091
+source "$(dirname "$0")/_curl-auth.sh"
 
 if [ "$#" -lt 2 ]; then
   echo "Usage: opensea-post.sh <path> <json_body>" >&2
@@ -29,19 +31,15 @@ if [ -z "$key" ]; then
   exit 1
 fi
 
-auth_args=()
-if [ -n "${OPENSEA_AUTH_TOKEN:-}" ]; then
-  auth_args=(-H "Authorization: Bearer $OPENSEA_AUTH_TOKEN")
-fi
+validate_curl_auth "$key" "${OPENSEA_AUTH_TOKEN:-}"
 
 url="$base$path"
 
 tmp_body=$(mktemp)
 trap 'rm -f "$tmp_body"' EXIT
 
-http_code=$(curl -sS --connect-timeout 10 --max-time 30 -X POST \
-  -H "x-api-key: $key" \
-  ${auth_args[@]+"${auth_args[@]}"} \
+http_code=$(write_curl_auth_config "$key" "${OPENSEA_AUTH_TOKEN:-}" | curl -sS --connect-timeout 10 --max-time 30 -X POST \
+  --config - \
   -H "User-Agent: opensea-skill/1.0" \
   -H "Content-Type: application/json" \
   -d "$body" \

@@ -120,7 +120,7 @@ const res = await eip3009AuthenticatedFetch("https://my-tool.example.com/api", {
 const data = await res.json()
 ```
 
-The client verifies the challenge's endpoint, tool ID, and operator binding before it signs. Same-origin redirects are allowed; cross-origin redirects fail before signing. A zero-value challenge from an older server without this metadata is rejected.
+The client verifies the challenge's endpoint, tool ID, and operator binding before it signs. Same-origin redirects are allowed; a cross-origin redirect fails closed before any request byte or the signed header is sent to the other origin. A zero-value challenge from an older server without this metadata is rejected.
 
 ### Check access before calling (preview)
 

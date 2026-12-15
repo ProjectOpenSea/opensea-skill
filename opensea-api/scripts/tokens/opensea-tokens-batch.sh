@@ -4,6 +4,7 @@ set -euo pipefail
 if [ "$#" -lt 1 ]; then
   echo "Usage: opensea-tokens-batch.sh <body_json>" >&2
   echo "Body shape: { \"contracts\": [ { \"chain\": \"ethereum\", \"address\": \"0x...\" }, ... ] }" >&2
+  echo "Tokens not found by the API are silently omitted from the response." >&2
   echo "Tip: read the body from a file via \"\$(cat body.json)\"" >&2
   exit 1
 fi

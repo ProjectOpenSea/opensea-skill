@@ -39,6 +39,14 @@ The chain list changes as chains launch. `GET /api/v2/chains` returns the curren
 opensea-get.sh "/api/v2/chains"
 ```
 
+## Search
+
+`GET /api/v2/search` takes required `query` and optional `chains`, `asset_types` and `limit` (default 20, maximum 50). Asset types are `collection`, `nft`, `token` and `account`; the default is collection and token. The CLI accepts comma-separated filters:
+
+```bash
+opensea search "bored ape" --types collection,nft --chains ethereum --limit 10
+```
+
 ## Indexed discovery and analytics
 
 Use the existing commands with optional filters and expansions:
@@ -47,16 +55,18 @@ Use the existing commands with optional filters and expansions:
 opensea nfts list-by-collection boredapeyachtclub --is-listed true --price-min 1 --sort-by price --sort-direction asc
 opensea nfts list-by-collection COLLECTION --numeric-traits '[{"traitType":"Level","min":1,"max":10}]' --limit 100
 opensea collections stats boredapeyachtclub --volume-timeframe seven_days
-opensea collections offer-aggregates boredapeyachtclub --include-depth
+opensea collections offer-aggregates boredapeyachtclub --include-depth --limit 10 --sort-direction desc
+opensea collections holders boredapeyachtclub --owned-by ADDRESS
+opensea collections floor-prices boredapeyachtclub --timeframe seven_days --resolution 30
 opensea nfts list-by-group trading_cards --include-catalog
 opensea accounts get ADDRESS --include wallets
 ```
 
 Collection NFTs accept listing status, listing-price bounds in payment-token units (no conversion), rarity-rank bounds, and price, rarity, or creation-date sorting. Numeric trait ranges require complete indexed trait data; unsupported collections return 400. Use a page size of at most 100 with numeric ranges. Keep filters and ordering unchanged while following a cursor; restart pagination when they change.
 
-Volume history supports `one_hour`, `one_day`, `seven_days`, `thirty_days`, and `one_year`. Buckets are oldest first: `time` is numeric Unix seconds, `usd` is a decimal string, and `native` carries the native-currency amount. Missing buckets are omitted, and the current bucket can be incomplete. Depth is a capped collection snapshot independent of offer pagination; its prices use the named payment token.
+Volume history supports `one_hour`, `one_day`, `seven_days`, `thirty_days`, and `one_year`. Buckets are oldest first: `time` is numeric Unix seconds, `usd` is a decimal string, and `native` carries the native-currency amount. Missing buckets are omitted, and the current bucket can be incomplete. Offer depth is a capped collection snapshot independent of offer pagination and sorting: cumulative quantities from up to 50 lowest listing price buckets and 50 highest offer price buckets, priced in the named payment token. It is not the full order book.
 
-Catalog identities are optional. Even with `includeCatalog` or `--include-catalog`, the response omits them before unrestricted public launch or when no identity is available. Opting in does not bypass a lab or grant membership. Account `wallets` expansion returns public registered wallets and preserves the requested address or username. It does not disclose private wallets.
+Catalog identities are optional. Even with `includeCatalog` or `--include-catalog`, the response omits them before unrestricted public launch or when no identity is available. Opting in does not bypass a lab or grant membership. Account `wallets` expansion returns public registered wallets and preserves the requested address or username. Private and watched wallets are never returned. The field is omitted by default and may be empty when requested. Do not cache expanded responses because wallet visibility can change.
 
 The existing account collections response includes cost basis, P&L, coverage, known-basis quantity, and valuation method. Monetary values are decimal strings, unknown values remain null, and P&L percentage is a fraction. SDK responses use camelCase, for example `costBasisUsd`; REST and CLI JSON use `cost_basis_usd`.
 
@@ -68,13 +78,17 @@ The existing account collections response includes cost basis, P&L, coverage, kn
 |----------|--------|-------------|
 | `/api/v2/collections/{slug}` | GET | Single collection details |
 | `/api/v2/collections/{slug}/stats` | GET | Collection statistics (floor, volume) |
+| `/api/v2/traits/{slug}/floors` | GET | Floors for listed text trait values, grouped by payment currency; numeric traits are excluded. Example: `opensea collections trait-floors doodles-official` |
 | `/api/v2/collections` | GET | List multiple collections |
-| `/api/v2/collections/trending` | GET | Trending collections by sales activity |
-| `/api/v2/collections/top` | GET | Top collections by volume/sales/floor |
-| `/api/v2/collections/batch` | POST | Fetch multiple collections by slug in one request |
-| `/api/v2/collections/{slug}/offer_aggregates` | GET | Top offers grouped by price level |
-| `/api/v2/collections/{slug}/holders` | GET | Holders ranked by quantity owned |
-| `/api/v2/collections/{slug}/floor_prices` | GET | Floor-price history |
+| `/api/v2/collections/trending` | GET | Trending collections by sales activity (`timeframe`, `chains`, `category`, `limit`, `cursor`). Example: `opensea collections trending --timeframe one_day --chains ethereum,base --limit 20` |
+| `/api/v2/collections/top` | GET | Top collections by volume/sales/floor (`sort_by`, `chains`, `category`, `limit`, `cursor`). Example: `opensea collections top --sort-by one_day_volume --limit 50` |
+| `/api/v2/collections/batch` | POST | Fetch multiple collections by slug. Example: `opensea collections batch --slugs mfers,doodles-official` or pass a JSON request file with `--body`. |
+| `/api/v2/collections/{slug}/offer_aggregates` | GET | `offer_aggregates` grouped by price; accepts `limit`, `cursor`, `sort_direction`, `include_depth` (default `false`) |
+| `/api/v2/collections/{slug}/holders` | GET | `holders` ranked by quantity; accepts `limit`, `cursor`, `sort_direction`, `owned_by` (owner address) |
+| `/api/v2/collections/{slug}/floor_prices` | GET | `floor_prices` time series; accepts `timeframe` (default `one_day`) and `resolution` (number of points) |
+| `/api/v2/collections/{slug}` | PATCH | Changes only supplied settings (requires `write:collections`) |
+| `/api/v2/collections/{slug}/visibility` | PATCH | `{"hidden": true}` or `{"hidden": false}` (requires the owner wallet with `write:collections`) |
+| `/api/v2/collections/{slug}/images/{image_type}` | POST | Signed upload context for `profile_picture` or `banner_image`; required `content_type` query parameter, no body (requires `write:collections`) |
 | `/api/v2/collections/{slug}/metadata` | GET | Saved page (hero, about, overview) in the PATCH body shape, with a preview URL (requires `write:collections`, collection editor) |
 | `/api/v2/collections/{slug}/metadata` | PATCH | Update the page; omitted fields keep what is saved, `overview` replaces every module (requires `write:collections`) |
 | `/api/v2/collections/{slug}/media/{placement}` | POST | Upload context for a page image or MP4 video; pass the token in the metadata PATCH (requires `write:collections`) |
@@ -83,15 +97,24 @@ The existing account collections response includes cost basis, P&L, coverage, kn
 | `/api/v2/collections/{slug}/creator_fee_enforcement` | POST | Build the transactions that turn enforcement on or off; send them from each one's `from` (requires `write:collections`) |
 | `/api/v2/collections/{slug}/refresh` | POST | Queue a collection metadata refresh from the contract (requires `write:collections`) |
 
+These analytics reads need an API key but no wallet token. Offer aggregates and holders default to 20 rows (maximum 100) and descending sort. Pass the response's `next` as `cursor` (`--next` in the CLI). For scoped writes and the signed image upload sequence, see [Collection pages](creators.md#collection-pages).
+
 ### NFTs
 
 | Endpoint | Method | Description |
 |----------|--------|-------------|
 | `/api/v2/chain/{chain}/contract/{contract}/nfts/{token_id}` | GET | Single NFT details |
+| `/api/v2/chain/{chain}/contract/{address}/nfts/{identifier}/collection` | GET | NFT's collection, including for multi-contract collections. Example: `opensea nfts collection ethereum CONTRACT TOKEN_ID` or `scripts/nfts/opensea-nft-collection.sh ethereum CONTRACT TOKEN_ID` |
+| `/api/v2/metadata/{chain}/{contractAddress}/{tokenId}` | GET | Detailed NFT metadata. Example: `opensea nfts metadata ethereum CONTRACT TOKEN_ID` |
 | `/api/v2/collection/{slug}/nfts` | GET | NFTs by collection (`traits`, `has_agent_binding`, `limit`, `next`) |
 | `/api/v2/chain/{chain}/account/{address}/nfts` | GET | NFTs by wallet |
 | `/api/v2/chain/{chain}/contract/{contract}/nfts` | GET | NFTs by contract |
-| `/api/v2/chain/{chain}/contract/{address}/nfts/{identifier}/refresh` | POST | Refresh NFT metadata |
+| `/api/v2/chain/{chain}/contract/{address}` | GET | Contract details. Example: `opensea nfts contract ethereum 0xContractAddress` |
+| `/api/v2/chain/{chain}/payment_token/{address}` | GET | Payment token details and prices. Example: `opensea tokens payment-token ethereum 0xTokenAddress` |
+| `/api/v2/chain/{chain}/contract/{address}/nfts/{identifier}/refresh` | POST | Refresh NFT metadata; optional `ignoreCachedItemUrls` |
+| `/api/v2/chain/{chain}/contract/{address}/nfts/{identifier}/validate-metadata` | POST | Validate metadata; optional `ignoreCachedItemUrls`. Example: `opensea nfts validate-metadata ethereum CONTRACT TOKEN_ID` |
+| `/api/v2/nfts/group/{group}` | GET | Search group NFTs with attribute filters, `limit` and `next`. Example: `opensea nfts list-by-group trading_cards --grader PSA` |
+| `/api/v2/nfts/group/{group}/facets` | GET | Count attribute facets. Example: `opensea nfts group-facets trading_cards --facet-type grader` |
 | `/api/v2/nfts/batch` | POST | Fetch multiple NFTs in one request |
 | `/api/v2/packs/pulls` | GET | Recent public pack pulls with optional filters and cursor |
 | `/api/v2/chain/{chain}/contract/{contract}/nfts/{token_id}/owners` | GET | Owners of an NFT (paginated for ERC-1155s) |
@@ -102,26 +125,39 @@ The existing account collections response includes cost basis, P&L, coverage, kn
 | Endpoint | Method | Description |
 |----------|--------|-------------|
 | `/api/v2/listings/collection/{slug}/all` | GET | All listings for collection (filter by `?maker=`) |
-| `/api/v2/listings/collection/{slug}/nfts/{token_id}/best` | GET | Best listing for NFT |
+| `/api/v2/listings/collection/{slug}/best` | GET | Best listings for a collection; accepts `traits`, `limit`, `next`, and `include_private_listings` |
+| `/api/v2/listings/collection/{slug}/nfts/{token_id}/best` | GET | Best listing for NFT; accepts `contract_address` and `include_private_listings` (default false). |
 | `/api/v2/orders/{chain}/seaport/listings` | POST | Create new listing |
 | `/api/v2/listings/fulfillment_data` | POST | Get buy transaction data |
+| `/api/v2/listings/fulfillment/actions` | POST | Build ordered listing fulfillment steps |
+| `/api/v2/listings/cross_chain_fulfillment_data` | POST | Build ordered transactions for one or more listings with a specified payment token |
 | `/api/v2/listings/sweep` | POST | Bulk-buy items from a collection |
 | `/api/v2/listings/actions` | POST | Ordered approval + sign actions to create listings |
+
+For collection best listings, use `scripts/listings/opensea-best-listings-collection.sh <slug> [limit] [next] [traits_json] [include_private_listings]`. For example: `scripts/listings/opensea-best-listings-collection.sh mfers 20 '' '[{"traitType":"Background","value":"Red"}]' false`. Limits are 1–200; use the returned `next` for the next page. Trait filters are AND-combined.
+
+For a sweep paid in the listing currency, send `max_price_per_item` as a positive decimal string in token units (`"0.05"` for 0.05 ETH, not wei). It filters per-item listing prices, not total spend. If the funding token or chain differs, verify the quoted payment and fees before signing rather than relying on this field as a funding-token cap.
 
 ### Offers
 
 | Endpoint | Method | Description |
 |----------|--------|-------------|
 | `/api/v2/offers/collection/{slug}/all` | GET | All offers for collection (filter by `?maker=`) |
-| `/api/v2/offers/collection/{slug}/nfts/{token_id}` | GET | All offers for a specific NFT |
-| `/api/v2/offers/collection/{slug}/nfts/{token_id}/best` | GET | Best offer for NFT |
-| `/api/v2/orders/{chain}/seaport/offers` | POST | Create new offer |
+| `/api/v2/offers/collection/{slug}` | GET | Collection-wide offers only (`limit`, `next`) |
+| `/api/v2/offers/collection/{slug}/traits` | GET | Trait offers (`mode`, `type`, `value`, `float_value`, `int_value`, `min_value`, `max_value`, `traits`, `limit`, `next`). `?mode=NUMERIC` lists every numeric trait offer without a trait filter. `traits` is a JSON array of `{ "traitType": "…", "value": "…" }`. |
+| `/api/v2/offers/collection/{slug}/nfts/{identifier}` | GET | All offers for one NFT (`limit`, `next`, `contract_address`) |
+| `/api/v2/offers/collection/{slug}/nfts/{identifier}/best` | GET | Best offer for one NFT; accepts `contract_address`. |
+| `/api/v2/orders/{chain}/{protocol}/offers` | POST | Submit a signed Seaport item offer; use `seaport` for `protocol`. |
+| `/api/v2/offers` | POST | Submit a signed collection or trait offer with `criteria`, `protocol_address`, and `protocol_data`. |
+| `/api/v2/offers/actions` | POST | Build unsigned offer creation steps for EVM or Solana. |
 | `/api/v2/offers/fulfillment_data` | POST | Get sell transaction data |
+| `/api/v2/offers/fulfillment/actions` | POST | Build ordered offer fulfillment steps |
 
 ### Orders
 
 | Endpoint | Method | Description |
 |----------|--------|-------------|
+| `/api/v2/orders/duration_limits` | GET | Selection bounds and presets in seconds for the required `order_type`: `item_offer`, `collection_offer`, `trait_offer`, or `listing`. Order creation applies its own checks. Example: `opensea orders duration-limits item_offer` |
 | `/api/v2/orders/chain/{chain}/protocol/{protocol}/{hash}` | GET | Get order by hash |
 | `/api/v2/orders/chain/{chain}/protocol/{protocol}/{hash}/cancel` | POST | Cancel order (requires `write:orders` scope + Bearer token for authenticated cancel) |
 
@@ -129,9 +165,9 @@ The existing account collections response includes cost basis, P&L, coverage, kn
 
 | Endpoint | Method | Description |
 |----------|--------|-------------|
-| `/api/v2/events` | GET | Recent marketplace events |
-| `/api/v2/events/collection/{slug}` | GET | Events by collection |
-| `/api/v2/events/chain/{chain}/contract/{contract}/nfts/{token_id}` | GET | Events by NFT |
+| `/api/v2/events` | GET | Recent marketplace events. Example: `opensea events list --event-type sale,transfer` |
+| `/api/v2/events/collection/{slug}` | GET | Events by collection, with optional JSON `traits` filters. Example: `opensea events by-collection doodles-official --event-type sale,transfer` |
+| `/api/v2/events/chain/{chain}/contract/{contract}/nfts/{token_id}` | GET | Events by NFT. Example: `opensea events by-nft ethereum CONTRACT TOKEN_ID` |
 | `/api/v2/events/accounts/{address}` | GET | Events by account |
 
 ### Drops
@@ -140,6 +176,13 @@ The existing account collections response includes cost basis, P&L, coverage, kn
 |----------|--------|-------------|
 | `/api/v2/drops` | GET | List drops (featured, upcoming, recently_minted) |
 | `/api/v2/drops/{slug}` | GET | Detailed drop info with stages and supply |
+| `/api/v2/drops/{slug}` | POST | Save drop settings and stages (requires `write:drops`) |
+| `/api/v2/drops/{slug}/allowlist` | POST | Request an allowlist upload context (requires `write:drops`) |
+| `/api/v2/drops/{slug}/allowlist/validate` | POST | Validate an uploaded allowlist token (requires `write:drops`) |
+| `/api/v2/drops/{slug}/prereveal-item` | POST | Save the prereveal item (requires `write:drops`) |
+| `/api/v2/drops/{slug}/items` | POST | Create a self-mint item (requires `write:drops`) |
+| `/api/v2/drops/{slug}/items/{token_id}` | PUT | Replace a self-mint item (requires `write:drops`) |
+| `/api/v2/drops/{slug}/items/{token_id}` | PATCH | Update a drop item (requires `write:drops`) |
 | `/api/v2/drops/{slug}/items` | GET | A drop's saved items, a draft's included (requires `write:drops`, collection editor) |
 | `/api/v2/drops/{slug}/mint` | POST | Build mint transaction data |
 | `/api/v2/drops/{slug}/cross_chain_mint` | POST | Build ordered transactions to pay on one chain and mint on another |
@@ -154,13 +197,17 @@ The existing account collections response includes cost basis, P&L, coverage, kn
 | `/api/v2/drops/{slug}/items/media` | POST | Upload contexts for up to 50 item media files; pass one `upload_batch_id` on every request for a set (requires `write:drops`) |
 | `/api/v2/drops/{slug}/items/media/save-batch` | POST | Save an upload batch as the drop's items by filename, up to 15,000 (requires `write:drops`) |
 
+For creator operations, authenticate with `write:drops` and pass the request body as JSON, for example `opensea drops validate-allowlist my-drop --body allowlist.json`. To check your own mint eligibility, authenticate with `read:eligibility` and run `opensea drops eligibility my-drop`.
+
 ### Accounts
+
+Pack rip history requires `read:packs` and an address belonging to the authenticated account. Use at most 10 categories and a limit of 1–50 (default 50). Keep filters unchanged across pages.
 
 | Endpoint | Method | Description |
 |----------|--------|-------------|
 | `/api/v2/accounts/{address}` | GET | Account profile |
 | `/api/v2/accounts/resolve/{identifier}` | GET | Resolve ENS name, username, or address |
-| `/api/v2/account/{address}/portfolio` | GET | Portfolio stats (net worth, P&L) |
+| `/api/v2/account/{address}/portfolio` | GET | Portfolio stats (net worth, P&L); optional `timeframe` and `chains` filters |
 | `/api/v2/account/{address}/portfolio/history` | GET | Portfolio net-worth history |
 | `/api/v2/account/{address}/offers` | GET | Active offers made by an account |
 | `/api/v2/account/{address}/offers_received` | GET | Offers received by an account |
@@ -168,13 +215,33 @@ The existing account collections response includes cost basis, P&L, coverage, kn
 | `/api/v2/account/{address}/favorites` | GET | Items favorited by an account (requires `read:favorites` scope + Bearer token) |
 | `/api/v2/account/{address}/collections` | GET | Collections owned by an account |
 | `/api/v2/account/{address}/pnl` | GET | Aggregated trading P&L (realized + unrealized) for a wallet |
+| `/api/v2/account/{address}/pack_rips` | GET | Pack rip history for an owned wallet; requires `read:packs` |
 | `/api/v2/account/{address}/nft_positions` | GET | Open or closed NFT positions from verified collections (wallet identity required) |
 | `/api/v2/account/{address}/pnl/closed-positions` | GET | Closed (realized) trading positions for a wallet |
 | `/api/v2/account/{address}/pnl/token-transfers` | GET | Token transfers contributing to a wallet's position in a currency (requires `contract_address` + `chain`) |
 | `/api/v2/accounts/{address_or_username}/agent-relationships` | GET | Public agent ownership relationships for a profile (API key only) |
 
+Portfolio `timeframe` accepts `HOUR`, `DAY`, `WEEK`, or `MONTH`; the stats endpoint also accepts comma-separated `chains`. Closed positions accept `sort_by`, `limit`, and `next`. Token transfers require `contract_address` and `chain` and accept `limit` and `next`.
+
+```bash
+opensea accounts portfolio 0x123 --timeframe DAY --chains ethereum,base
+opensea accounts portfolio-history 0x123 --timeframe WEEK
+opensea accounts pnl 0x123
+opensea accounts closed-positions 0x123 --limit 20
+opensea accounts token-transfers 0x123 --contract-address 0x456 --chain ethereum --limit 20
+```
+
 NFT positions need an API key and a wallet identity token. You can request
 another wallet's public onchain history. Responses use `Cache-Control: no-store`.
+The `state` filter accepts `OPEN` or `CLOSED`; pass repeated `chains`, `sort_by`
+(`RECENT`, `OLDEST`, `HIGHEST_PNL`, or `LOWEST_PNL`), `limit` (1–100), and
+`cursor` for pagination. For example:
+
+```bash
+opensea accounts pack-rips 0x123 --category cards,art --outcome sold_back --limit 50
+opensea accounts nft-positions 0x123 --state OPEN --chains ethereum,base --sort-by RECENT --limit 10
+```
+
 The API filters and sorts the 1,000 most recently opened episodes in the
 requested state. `limit` caps returned rows. Processing cost depends on a
 wallet's inventory. Keep unknown cost basis and valuation as null. Follow
@@ -242,12 +309,19 @@ USD P&L values are decimal strings.
 
 | Endpoint | Method | Description |
 |----------|--------|-------------|
-| `/api/v2/tokens/batch` | POST | Fetch multiple tokens in one request |
-| `/api/v2/chain/{chain}/token/{address}/price_history` | GET | Token price history |
-| `/api/v2/chain/{chain}/token/{address}/ohlcv` | GET | OHLCV candles for a token |
-| `/api/v2/chain/{chain}/token/{address}/activity` | GET | Recent swap activity for a token |
-| `/api/v2/chain/{chain}/token/{address}/holders` | GET | Paginated holders + aggregate distribution health |
-| `/api/v2/chain/{chain}/token/{address}/liquidity-pools` | GET | Liquidity pools for a token |
+| `/api/v2/tokens/trending` | GET | Trending tokens (`limit`, `chains`, `sort_by`, `sort_direction`, `cursor`). Example: `opensea tokens trending --chains ethereum --limit 10` |
+| `/api/v2/tokens/top` | GET | Top tokens (`limit`, `chains`, `sort_by`, `sort_direction`, `cursor`). Example: `opensea tokens top --sort-by market_cap` |
+| `/api/v2/token-groups` | GET | Token groups (`limit`, `cursor`). Example: `opensea token-groups list --limit 10` |
+| `/api/v2/token-groups/{slug}` | GET | Token group by slug. Example: `opensea token-groups get ethereum` |
+| `/api/v2/chain/{chain}/token/{address}` | GET | Token details. Example: `opensea tokens get ethereum ADDRESS` or `scripts/tokens/opensea-token.sh ethereum ADDRESS` |
+| `/api/v2/tokens/batch` | POST | Fetch tokens from `{"contracts":[{"chain":"ethereum","address":"0x..."}]}`. Not-found tokens are silently omitted. Example: `opensea tokens batch --body tokens.json` |
+| `/api/v2/chain/{chain}/token/{address}/price_history` | GET | Price history (`start_time` required, `end_time`, `bucket_size`). Example: `opensea tokens price-history ethereum ADDRESS --start-time 2024-01-01T00:00:00Z` |
+| `/api/v2/chain/{chain}/token/{address}/ohlcv` | GET | OHLCV candles (`start_time` and `bucket_size` required, `end_time`, `fill_time_window`). Example: `opensea tokens ohlcv ethereum ADDRESS --start-time 2024-01-01T00:00:00Z --bucket-size 1h` |
+| `/api/v2/chain/{chain}/token/{address}/activity` | GET | Recent swap activity (`limit`, `cursor`). Example: `opensea tokens activity ethereum ADDRESS --limit 20` |
+| `/api/v2/chain/{chain}/token/{address}/activity/stats` | GET | Trade count, volume and average size (`windows`). Example: `opensea tokens activity-stats ethereum ADDRESS --windows 1h,24h` or `scripts/tokens/opensea-token-activity-stats.sh ethereum ADDRESS 1h,24h` |
+| `/api/v2/chain/{chain}/token/{address}/holders` | GET | Paginated holders and distribution (`limit`, `cursor`). Example: `opensea tokens holders ethereum ADDRESS --limit 20` |
+| `/api/v2/chain/{chain}/token/{address}/liquidity-pools` | GET | Liquidity pools (`limit`). Example: `opensea tokens liquidity-pools ethereum ADDRESS --limit 20` |
+| `/api/v2/account/{address}/token-activity` | GET | Account token activity (`chains`, `tokens`, `type`, `limit`, `next`). Example: `opensea tokens account-activity ADDRESS --chains ethereum --type swap` |
 
 ### Signals
 
@@ -265,12 +339,15 @@ USD P&L values are decimal strings.
 | `/api/v2/tools` | GET | List registered tools (sort by newest/oldest, filter by `type`, `source`) |
 | `/api/v2/tools/search` | GET | Search tools by keyword, tags, creator, access type, `source`, gating `collection`; `include_details=false` for a lighter response |
 | `/api/v2/tools/{registry_chain}/{registry_addr}/{tool_id}` | GET | Get a specific registered tool |
+| `/api/v2/tools/usage` | POST | Report verified tool usage for metrics; no onchain transaction |
+
+Use `opensea tools report-usage --request usage.json` with a report containing the verification fields. Identify the tool by `tool_endpoint`, or by `tool_chain_id`, `tool_registry_address`, and `tool_onchain_id`. Verification uses `eip3009_authorization` or `x402_settlement`; see the tool SDK's usage tracking reference for producing verified reports.
 
 ### Assets
 
 | Endpoint | Method | Description |
 |----------|--------|-------------|
-| `/api/v2/assets/transfer` | POST | Build transactions to transfer NFTs or tokens between wallets |
+| `/api/v2/assets/transfer` | POST | Build ordered, unsigned transfer and approval steps for NFTs or tokens |
 
 ### Swaps and transactions
 
@@ -279,6 +356,14 @@ USD P&L values are decimal strings.
 | `/api/v2/swap/quote` | GET | Get a single-asset swap quote |
 | `/api/v2/swap/execute` | POST | Get executable transactions for a multi-asset swap |
 | `/api/v2/transactions/receipt` | POST | Transaction status for any type: sweep, swap, fulfillment |
+
+For a multi-asset quote, write a JSON request containing the wallet address and asset arrays. Each asset has a chain, contract, and amount in smallest units; an output amount of `"0"` requests the market rate. For example:
+
+```json
+{"address":"0xWALLET","from_assets":[{"chain":"base","contract":"0xINPUT","amount":"1000"}],"to_assets":[{"chain":"base","contract":"0xOUTPUT","amount":"0"}],"slippage_bps":50}
+```
+
+Save it as `request.json` and run `opensea swaps multi-asset-quote --request request.json`. The result contains unsigned transactions; inspect them and obtain explicit approval before signing or submitting. See `opensea-swaps` for swap safety guidance.
 
 ## Event types
 

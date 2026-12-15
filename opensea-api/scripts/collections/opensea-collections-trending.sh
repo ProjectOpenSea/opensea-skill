@@ -10,18 +10,13 @@ chains="${3-}"
 category="${4-}"
 cursor="${5-}"
 
-query="timeframe=$timeframe"
-if [ -n "$limit" ]; then
-  query="$query&limit=$limit"
-fi
-if [ -n "$chains" ]; then
-  query="$query&chains=$chains"
-fi
-if [ -n "$category" ]; then
-  query="$query&category=$category"
-fi
-if [ -n "$cursor" ]; then
-  query="$query&cursor=$cursor"
-fi
+query=$(node -e '
+  const [timeframe, limit, chains, category, cursor] = process.argv.slice(1)
+  const params = new URLSearchParams({ timeframe })
+  for (const [key, value] of Object.entries({ limit, chains, category, cursor })) {
+    if (value) params.set(key, value)
+  }
+  process.stdout.write(params.toString())
+' -- "$timeframe" "$limit" "$chains" "$category" "$cursor")
 
 "$(dirname "$0")/../opensea-get.sh" "/api/v2/collections/trending" "$query"

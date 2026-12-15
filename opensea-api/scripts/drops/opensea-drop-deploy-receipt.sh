@@ -7,7 +7,11 @@ if [ "$#" -lt 2 ]; then
   exit 1
 fi
 
-chain="$1"
-tx_hash="$2"
+script_dir="$(dirname "$0")"
+# shellcheck source=../_url.sh disable=SC1091
+source "$script_dir/../_url.sh"
 
-"$(dirname "$0")/../opensea-get.sh" "/api/v2/drops/deploy/${chain}/${tx_hash}/receipt"
+chain=$(url_path_segment "$1" "chain")
+tx_hash=$(url_path_segment "$2" "transaction hash")
+
+"$script_dir/../opensea-get.sh" "/api/v2/drops/deploy/${chain}/${tx_hash}/receipt"

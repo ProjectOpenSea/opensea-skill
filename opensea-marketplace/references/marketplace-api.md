@@ -128,7 +128,11 @@ POST /api/v2/orders/{chain}/seaport/offers
 }
 ```
 
-Required fields and notes are the same as for a signed listing above.
+Required fields are the same as for a signed listing above. Signed item and criteria offer submissions need the API key, not a wallet JWT. On HTTP 400, `codes[i]` identifies the rejection reason in `errors[i]`; branch on the code, not the message.
+
+### Submit a signed collection or trait offer
+
+Use `POST /api/v2/offers` or `opensea offers post-criteria --body signed.json`. Send `protocol_address`, `protocol_data` (`parameters` and `signature`), and `criteria`. Carry the criteria from the build response into the submission rather than reconstructing it, including any `contract`, `traits`, and `numericTraits`. If the build returns `identifierOrCriteria` as `"0"` for a trait offer, keep it unchanged; the API checks trait matching at fulfillment.
 
 ### Signing orders (EIP-712)
 
@@ -278,10 +282,12 @@ A missing allowance or balance is the most common cause of "execution reverted" 
 
 Two ways to skip the manual steps:
 
-- `POST /api/v2/listings/cross_chain_fulfillment_data` (see the cross-chain scripts) returns an ordered list of transactions that includes any required ERC20 approval, even for same-chain same-token purchases.
+- `POST /api/v2/listings/cross_chain_fulfillment_data` returns an ordered list of transactions that includes any required ERC20 approval, even for same-chain same-token purchases. `opensea-cross-chain-fulfill.sh --body request.json` or `opensea listings cross-chain-fulfill --body request.json` submits a full API JSON body: `listings` entries with their own `hash`, `chain`, and `protocol_address`; `fulfiller.address`; `payment.chain` and `payment.token_address`; and optional `recipient` (nullable). Preserve base58 address casing. The API decides which combinations are supported. Body mode only builds unsigned transactions, even for mixed-chain inputs.
 - `@opensea/sdk`'s `fulfillOrder` runs the check itself and, before spending gas, throws with the spender and the exact `approve` amount.
 
 ### Fulfill an offer (sell)
+
+This endpoint returns transaction data and any required fulfillment signatures; it does not broadcast a transaction. `units_to_fill` defaults to one, and `include_optional_creator_fees` defaults to `false`. For a criteria offer, identify the NFT in `consideration`; when `identifierOrCriteria` is `"0"`, the API checks the NFT against the offer's traits before returning fulfillment data.
 
 ```bash
 POST /api/v2/offers/fulfillment_data
@@ -311,7 +317,7 @@ POST /api/v2/offers/fulfillment_data
 POST /api/v2/orders/chain/{chain}/protocol/{protocol_address}/{order_hash}/cancel
 ```
 
-This is an offchain cancel for orders protected by OpenSea's SignedZone. It needs a wallet JWT with `write:orders`. A fulfillment signature issued before the cancel stays valid for up to 5 minutes, so the order can still fill in that window. For an onchain cancel, use `POST /api/v2/orders/chain/{chain}/protocol/{protocol_address}/{order_hash}/cancel/actions` and execute the returned steps.
+This is an offchain cancel for orders protected by OpenSea's SignedZone. Use a wallet JWT with `write:orders`; the optional request body accepts `offererSignature`. A previously issued fulfillment signature can still fill the order until the returned `last_signature_issued_valid_until`; `"0"` means no fulfillment signature was issued. For an onchain cancel, use `POST /api/v2/orders/chain/{chain}/protocol/{protocol_address}/{order_hash}/cancel/actions` and execute the returned steps.
 
 ---
 
@@ -335,6 +341,12 @@ opensea listings best-for-nft boredapeyachtclub 1234
 ./scripts/opensea-fulfill-listing.sh ethereum 0x_order_hash 0x_your_wallet
 ```
 
+The fulfillment scripts accept `--protocol`, `--units-to-fill`, and `--include-optional-creator-fees`. Listing fulfillment also accepts `--recipient` and an optional `--contract` / `--token-id` pair. Offer fulfillment accepts the same consideration pair, or the legacy positional contract and token ID; consideration can be omitted. Quantity must be a positive safe integer. When omitted, the API defaults to remaining listing units or one offer unit.
+
+```bash
+./scripts/opensea-fulfill-offer.sh --units-to-fill 2 --contract 0x_contract --token-id 123 ethereum 0x_order_hash 0x_your_wallet
+```
+
 ## Workflow: create a listing
 
 1. `POST /api/v2/listings/actions` returns any approval transactions and the order to sign.
@@ -344,8 +356,8 @@ opensea listings best-for-nft boredapeyachtclub 1234
 
 ## Workflow: make an offer
 
-1. `POST /api/v2/offers/actions` returns any WETH approval and the order to sign.
-2. Send the approvals, sign, then submit to `/api/v2/orders/{chain}/seaport/offers`.
+1. `POST /api/v2/offers/actions` needs the maker `address`, `item` (`chain`, `contract`, `token_id`), `quantity`, and per-item `price` (`amount` as a decimal string in currency units and `currency` as a token address). The defaults are start now, end 30 days from the start, and no optional creator fee.
+2. On EVM, the response contains any payment approvals followed by the Seaport order. On Solana it contains an unsigned bid transaction instead, with no separate offer POST. `opensea offers actions --body offer.json` only prints the steps by default; `--send` is EVM only.
 
 ## Workflow: accept an offer
 
@@ -368,13 +380,13 @@ Check every transaction the way `--send` does. A non-approval transaction must c
 
 ## Order action endpoints (EVM and Solana)
 
-These endpoints return ordered `steps` rather than raw Seaport calldata:
+These endpoints return ordered `steps` rather than raw Seaport calldata. Listing and offer fulfillment need an API key, not a wallet OAuth scope. The scripts only build actions; verify the chain, assets, amounts, recipients and approval spender before asking for confirmation to sign or send.
 
 | Operation | Endpoint | Action script |
 |---|---|---|
 | Create offer | `POST /api/v2/offers/actions` | `opensea-create-offer-actions.sh` |
-| Fulfill listing | `POST /api/v2/listings/fulfillment/actions` | `opensea-fulfill-listing-actions.sh` |
-| Fulfill offer | `POST /api/v2/offers/fulfillment/actions` | `opensea-fulfill-offer-actions.sh` |
+| Fulfill listing | `POST /api/v2/listings/fulfillment/actions` | `opensea-fulfill-listing-actions.sh` (optional `--contract` and `--token-id` select consideration) |
+| Fulfill offer | `POST /api/v2/offers/fulfillment/actions` | `opensea-fulfill-offer-actions.sh` (pass `--contract` and `--token-id` together for a criteria offer) |
 | Cancel order | `POST /api/v2/orders/chain/{chain}/protocol/{protocol_address}/{order_identifier}/cancel/actions` | `opensea-cancel-order-actions.sh` |
 
 The CLI exposes the same endpoints:

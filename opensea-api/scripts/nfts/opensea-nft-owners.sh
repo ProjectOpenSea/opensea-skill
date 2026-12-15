@@ -7,15 +7,14 @@ if [ "$#" -lt 3 ]; then
   exit 1
 fi
 
-chain="$1"
-contract="$2"
-identifier="$3"
+path=$(node "$(dirname "$0")/_nft-path.cjs" owners "$1" "$2" "$3")
 limit="${4:-20}"
 next="${5:-}"
+query=$(node -e '
+  const [limit, next] = process.argv.slice(1)
+  const params = new URLSearchParams({ limit })
+  if (next) params.set("next", next)
+  process.stdout.write(params.toString())
+' -- "$limit" "$next")
 
-query="limit=$limit"
-if [ -n "$next" ]; then
-  query="$query&next=$next"
-fi
-
-"$(dirname "$0")/../opensea-get.sh" "/api/v2/chain/${chain}/contract/${contract}/nfts/${identifier}/owners" "$query"
+"$(dirname "$0")/../opensea-get.sh" "$path" "$query"

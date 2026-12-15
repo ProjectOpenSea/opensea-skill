@@ -7,19 +7,19 @@ if [ "$#" -lt 4 ]; then
   exit 1
 fi
 
-chain="$1"
-address="$2"
+chain="$(node "$(dirname "$0")/_token-path.cjs" "$1")"
+address="$(node "$(dirname "$0")/_token-path.cjs" "$2")"
 start_time="$3"
 bucket_size="$4"
 end_time="${5:-}"
 fill_time_window="${6:-}"
 
-query="start_time=$start_time&bucket_size=$bucket_size"
-if [ -n "$end_time" ]; then
-  query="$query&end_time=$end_time"
-fi
-if [ -n "$fill_time_window" ]; then
-  query="$query&fill_time_window=$fill_time_window"
-fi
+query=$(node -e '
+  const [start_time, bucket_size, end_time, fill_time_window] = process.argv.slice(1)
+  const params = new URLSearchParams({ start_time, bucket_size })
+  if (end_time) params.set("end_time", end_time)
+  if (fill_time_window) params.set("fill_time_window", fill_time_window)
+  process.stdout.write(params.toString())
+' -- "$start_time" "$bucket_size" "$end_time" "$fill_time_window")
 
 "$(dirname "$0")/../opensea-get.sh" "/api/v2/chain/${chain}/token/${address}/ohlcv" "$query"

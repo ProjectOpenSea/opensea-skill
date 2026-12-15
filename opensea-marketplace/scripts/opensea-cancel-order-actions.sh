@@ -7,8 +7,10 @@ if [ "$#" -ne 4 ]; then
 fi
 
 chain="$1"
-protocol_address="$2"
-order_identifier="$3"
+# shellcheck source=../../opensea-api/scripts/orders/_order-path.sh disable=SC1091
+source "$(dirname "$0")/../../opensea-api/scripts/orders/_order-path.sh"
+protocol_address=$(order_path_segment "$2")
+order_identifier=$(order_path_segment "$3")
 maker="$4"
 
 [[ "$chain" =~ ^[a-z0-9_]+$ ]] || {

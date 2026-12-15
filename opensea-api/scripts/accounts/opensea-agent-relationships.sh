@@ -9,6 +9,6 @@ if [ "$#" -ne 1 ]; then
   exit 1
 fi
 
-identifier="$1"
+identifier="$(node "$(dirname "$0")/_account-path.cjs" "$1")"
 
 "$(dirname "$0")/../opensea-get.sh" "/api/v2/accounts/${identifier}/agent-relationships"

@@ -72,10 +72,12 @@ Add `--dry-run`, then `--send --yes --expect-plan <digest>` once the user approv
 | List an NFT | `opensea listings actions --body list.json` | yes, posts the listing |
 | Offer on an NFT | `opensea offers actions --body offer.json` | yes, posts the offer |
 | Collection or trait offer | `opensea offers build --body build.json`, sign, then `opensea offers post-criteria --body signed.json` | no |
-| Sweep a collection | `opensea listings sweep --collection <slug> --max-items <n> --max-price-per-item <wei> --buyer <addr> --payment-chain <c> --payment-token <addr>` | Seaport buys only |
+| Sweep a collection | `opensea listings sweep --collection <slug> --max-items <n> --max-price-per-item <amount> --buyer <addr> --payment-chain <c> --payment-token <addr>` | Seaport buys only |
 | Buy with tokens on another chain | `opensea listings cross-chain-fulfill --hashes <h1,h2> --listing-chain <c> --protocol-address <addr> --fulfiller <addr> --payment-chain <c> --payment-token <addr>` | Seaport calls and payment-token approvals only; bridge and swap routes are refused |
 | Cancel onchain | `opensea orders cancel-actions <chain> <protocol_address> <order_hash> --body cancel.json` (`{"address": "0xMAKER"}`) | EVM only |
 | Cancel offchain (SignedZone orders, `write:orders`) | `opensea orders cancel <chain> <protocol_address> <order_hash>` | n/a |
+
+For sweeps paid in the listing currency, pass `--max-price-per-item` in decimal token units: `0.05` for 0.05 ETH, not wei. It is a per-item listing price filter, not a total spend limit. Do not assume it caps debits in a different funding token. Review the quoted payment and fees with the user before signing.
 
 Before choosing an expiration for a listing or offer, read the allowed range with `opensea orders duration-limits <item_offer|collection_offer|trait_offer|listing>` (minimum, maximum and preset durations in seconds, EVM only), and pick an expiration inside it. Order creation runs its own duration checks and rejects an expiration it does not accept with `EXPIRATION_TOO_SOON`, `BASIC_ITEM_OFFER_EXPIRATION_TOO_SOON` or `EXPIRATION_TOO_DISTANT`.
 
@@ -88,7 +90,7 @@ Request bodies. `fulfill.json` for a listing:
 }
 ```
 
-For an offer, use `"offer"` in place of `"listing"` and add `"consideration": {"asset_contract_address": "0x...", "token_id": "1"}`.
+For an offer, use `"offer"` in place of `"listing"`. Add `"consideration": {"asset_contract_address": "0x...", "token_id": "1"}` when choosing the NFT for a criteria offer or listing. Both accept `units_to_fill` (a positive integer; omit for one unit on an offer or the remaining units on a listing) and `include_optional_creator_fees` (default `false`). Only listing fulfillment accepts `recipient`.
 
 `list.json`:
 
@@ -113,7 +115,7 @@ For an offer, use `"offer"` in place of `"listing"` and add `"consideration": {"
 
 `price.currency` is always a contract or mint address, never a ticker. Optional fields: `start_time` and `end_time` (ISO 8601, default 30 days), `taker` for a private listing, `use_creator_fee`.
 
-Cross-chain and sweep responses are ordered transaction lists that include any ERC-20 approval. Cross-chain buys support up to 50 listings.
+Cross-chain and sweep responses are ordered transaction lists that include any ERC-20 approval. Cross-chain buys support up to 50 listings. Keep the response's `gas_limit` if present; the API has already buffered it. For Solana payment routes, use the structured `svm` data, not the lossy `data` summary. Use `opensea listings cross-chain-fulfill --body request.json` or `opensea-cross-chain-fulfill.sh --body request.json` for [a full API request](references/marketplace-api.md#fulfilling-erc20-denominated-listings), including per-listing chain/protocol or a base58 fulfiller. Body mode only builds unsigned transactions; it does not sign or send.
 
 ## ERC-20 priced listings
 
@@ -141,7 +143,7 @@ Details: [marketplace-api.md](references/marketplace-api.md#solana-transaction-s
 
 ## Shell scripts
 
-`scripts/` has curl equivalents for agents without Node: `opensea-fulfill-listing.sh`, `opensea-fulfill-offer.sh`, `opensea-cross-chain-fulfill.sh`, and the `*-actions.sh` scripts for the four action endpoints. Run any of them without arguments for usage. They only build steps; they never sign or broadcast.
+`scripts/` has curl equivalents (some also use Node or jq for JSON and quantity validation): `opensea-fulfill-listing.sh`, `opensea-fulfill-offer.sh`, `opensea-cross-chain-fulfill.sh`, and the `*-actions.sh` scripts for the four action endpoints. Run any of them without arguments for usage. They only build steps; they never sign or broadcast.
 
 ## References
 

@@ -6,20 +6,12 @@ if [ "$#" -lt 1 ]; then
   exit 1
 fi
 
-slug="$1"
+# shellcheck source=_collection-url.sh disable=SC1091
+source "$(dirname "$0")/_collection-url.sh"
+slug="$(collection_slug "$1")"
 limit="${2-}"
 next="${3-}"
 
-query=""
-if [ -n "$limit" ]; then
-  query="limit=$limit"
-fi
-if [ -n "$next" ]; then
-  if [ -n "$query" ]; then
-    query="$query&next=$next"
-  else
-    query="next=$next"
-  fi
-fi
+query="$(collection_query limit "$limit" next "$next")"
 
 "$(dirname "$0")/../opensea-get.sh" "/api/v2/collection/${slug}/nfts" "$query"

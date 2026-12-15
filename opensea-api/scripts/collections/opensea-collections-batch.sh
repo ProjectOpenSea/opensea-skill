@@ -12,13 +12,7 @@ input="$1"
 if [[ "$input" == \{* ]]; then
   body="$input"
 else
-  IFS=',' read -ra slugs <<<"$input"
-  arr=""
-  for s in "${slugs[@]}"; do
-    if [ -n "$arr" ]; then arr="$arr, "; fi
-    arr="$arr\"$s\""
-  done
-  body="{\"slugs\":[$arr]}"
+  body=$(node -e 'process.stdout.write(JSON.stringify({ slugs: process.argv[1].split(",") }))' -- "$input")
 fi
 
 "$(dirname "$0")/../opensea-post.sh" "/api/v2/collections/batch" "$body"

@@ -7,13 +7,17 @@ if [ "$#" -lt 1 ]; then
   exit 1
 fi
 
-address="$1"
+address="$(node "$(dirname "$0")/_account-path.cjs" "$1")"
 limit="${2:-20}"
 sort_by="${3:-}"
 next="${4:-}"
 
-query="limit=$limit"
-[ -n "$sort_by" ] && query="$query&sort_by=$sort_by"
-[ -n "$next" ] && query="$query&next=$next"
+query=$(node -e '
+  const [limit, sortBy, next] = process.argv.slice(1)
+  const params = new URLSearchParams({ limit })
+  if (sortBy) params.set("sort_by", sortBy)
+  if (next) params.set("next", next)
+  process.stdout.write(params.toString())
+' -- "$limit" "$sort_by" "$next")
 
 "$(dirname "$0")/../opensea-get.sh" "/api/v2/account/${address}/pnl/closed-positions" "$query"

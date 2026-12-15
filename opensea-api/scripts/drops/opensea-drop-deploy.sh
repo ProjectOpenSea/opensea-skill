@@ -21,16 +21,22 @@ if [[ ! "$sender" =~ ^0x[0-9a-fA-F]{40}$ ]]; then
   exit 1
 fi
 
-body=$(cat <<EOF
-{
-  "chain": "$chain",
-  "contract_name": "$name",
-  "contract_symbol": "$symbol",
-  "drop_type": "$drop_type",
-  "token_type": "$token_type",
-  "sender": "$sender"
+json_string() {
+  local LC_ALL=C value="$1" char i
+  printf '"'
+  for ((i = 0; i < ${#value}; i++)); do
+    char="${value:i:1}"
+    case "$char" in
+      '"'|\\) printf '\\%s' "$char" ;;
+      [[:cntrl:]]) printf '\\u%04x' "'$char" ;;
+      *) printf '%s' "$char" ;;
+    esac
+  done
+  printf '"'
 }
-EOF
-)
+
+body=$(printf '{"chain":%s,"contract_name":%s,"contract_symbol":%s,"drop_type":%s,"token_type":%s,"sender":%s}' \
+  "$(json_string "$chain")" "$(json_string "$name")" "$(json_string "$symbol")" \
+  "$(json_string "$drop_type")" "$(json_string "$token_type")" "$(json_string "$sender")")
 
 "$(dirname "$0")/../opensea-post.sh" "/api/v2/drops/deploy" "$body"

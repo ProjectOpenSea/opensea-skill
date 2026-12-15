@@ -8,7 +8,11 @@ if [ "$#" -lt 2 ]; then
   exit 1
 fi
 
-slug="$1"
+script_dir="$(dirname "$0")"
+# shellcheck source=../_url.sh disable=SC1091
+source "$script_dir/../_url.sh"
+
+slug=$(url_path_segment "$1" "collection slug")
 minter="$2"
 quantity="${3:-1}"
 
@@ -32,4 +36,4 @@ body=$(cat <<EOF
 EOF
 )
 
-"$(dirname "$0")/../opensea-post.sh" "/api/v2/drops/${slug}/mint" "$body"
+"$script_dir/../opensea-post.sh" "/api/v2/drops/${slug}/mint" "$body"

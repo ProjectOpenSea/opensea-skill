@@ -48,6 +48,8 @@ Before step 2, show the user: amount in and expected amount out, price impact, f
 
 Chains with `"supports_swaps": true` in `opensea chains list` can swap.
 
+For multi-asset routes, `opensea swaps multi-asset-quote --request request.json` returns unsigned transactions without signing or submitting them. See the [API reference](../opensea-api/references/rest-api.md#swaps-and-transactions) for the request shape. Inspect the exact quote and obtain explicit approval before signing or submitting.
+
 ## Solana agent quotes
 
 Use `opensea swaps quote --help` for the current options. For example, request an unsigned v0 transaction with an explicit compute budget.

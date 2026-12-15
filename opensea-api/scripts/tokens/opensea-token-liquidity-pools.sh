@@ -7,10 +7,10 @@ if [ "$#" -lt 2 ]; then
   exit 1
 fi
 
-chain="$1"
-address="$2"
+chain="$(node "$(dirname "$0")/_token-path.cjs" "$1")"
+address="$(node "$(dirname "$0")/_token-path.cjs" "$2")"
 limit="${3:-20}"
 
-query="limit=$limit"
+query="$(node -e 'process.stdout.write(new URLSearchParams({ limit: process.argv[1] }).toString())' -- "$limit")"
 
 "$(dirname "$0")/../opensea-get.sh" "/api/v2/chain/${chain}/token/${address}/liquidity-pools" "$query"

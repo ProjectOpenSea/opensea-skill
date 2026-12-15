@@ -7,6 +7,6 @@ if [ "$#" -lt 1 ]; then
   exit 1
 fi
 
-address="$1"
+address="$(node "$(dirname "$0")/_account-path.cjs" "$1")"
 
 "$(dirname "$0")/../opensea-get.sh" "/api/v2/account/${address}/pnl" ""
