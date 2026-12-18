@@ -1,15 +1,29 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [ "$#" -lt 1 ]; then
-  echo "Usage: opensea-stream-collection.sh <collection_slug|*>" >&2
+if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
+  echo "Usage: opensea-stream-collection.sh <collection_slug[,slug...]|*> [event_type[,event_type...]]" >&2
   exit 1
 fi
 
-slug="$1"
+slugs="$1"
+events="${2:-}"
 
-if [[ ! "$slug" =~ ^[a-zA-Z0-9*-]+$ ]]; then
-  echo "opensea-stream-collection.sh: slug must contain only alphanumeric characters, hyphens, and asterisk" >&2
+if [ "$slugs" != "*" ] && [[ ! "$slugs" =~ ^[a-zA-Z0-9._~-]+(,[a-zA-Z0-9._~-]+)*$ ]]; then
+  echo "opensea-stream-collection.sh: pass '*' or comma-separated collection slugs (letters, digits, '.', '_', '~', '-')" >&2
+  exit 1
+fi
+
+if [ "$slugs" != "*" ]; then
+  IFS=, read -r -a slug_list <<<"$slugs"
+  if [ "${#slug_list[@]}" -gt 50 ]; then
+    echo "opensea-stream-collection.sh: at most 50 collections per socket (got ${#slug_list[@]})" >&2
+    exit 1
+  fi
+fi
+
+if [ -n "$events" ] && [[ ! "$events" =~ ^[a-z_]+(,[a-z_]+)*$ ]]; then
+  echo "opensea-stream-collection.sh: event types must be comma-separated, e.g. item_sold,item_listed" >&2
   exit 1
 fi
 
@@ -24,28 +38,28 @@ if [ -z "$key" ]; then
   exit 1
 fi
 
-url="wss://stream-api.opensea.io/socket/websocket?token=${key}"
-join="{\"topic\":\"collection:${slug}\",\"event\":\"phx_join\",\"payload\":{},\"ref\":1}"
-heartbeat="{\"topic\":\"phoenix\",\"event\":\"heartbeat\",\"payload\":{},\"ref\":0}"
+url="wss://stream-api.opensea.io/subscribe"
+if [ "$slugs" != "*" ]; then
+  url="${url}/${slugs}"
+fi
+if [ -n "$events" ]; then
+  url="${url}?events=${events}"
+fi
+keepalive='{"type":"ping"}'
 
 if command -v websocat >/dev/null 2>&1; then
-  {
-    printf '%s\n' "$join"
-    while sleep 30; do
-      printf '%s\n' "$heartbeat"
-    done
-  } | websocat -t "$url"
+  while sleep 25; do
+    printf '%s\n' "$keepalive"
+  done | websocat -t --protocol os.v2.jsonl -H "X-API-KEY: ${key}" "$url"
   exit 0
 fi
 
 if command -v wscat >/dev/null 2>&1; then
   cat <<INFO
-wscat is installed, but it does not auto-send join/heartbeat.
-Run: wscat -c "$url"
-Then send:
-$join
-And every ~30s:
-$heartbeat
+wscat is installed, but it does not send the keepalive on its own.
+Run: wscat -s os.v2.jsonl -H "X-API-KEY: \$OPENSEA_API_KEY" -c "$url"
+Then send this at least every 30 seconds:
+$keepalive
 INFO
   exit 0
 fi

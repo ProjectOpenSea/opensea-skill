@@ -1,5 +1,11 @@
 # @opensea/skill
 
+## 2.42.39
+
+### Patch Changes
+
+- Move the Stream API reference and `opensea-stream-collection.sh` to Stream API v2 (`/subscribe`, `os.v2.jsonl`, `X-API-KEY` header). The script now takes up to 50 slugs and an optional event filter. Stream API v1 retires on February 18, 2027.
+
 ## 2.42.38
 
 ### Patch Changes
